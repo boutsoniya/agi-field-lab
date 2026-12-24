@@ -49,6 +49,23 @@ resultA:"High confidence alone says nothing about calibration. We must compare c
 resultB:"Correct. A model that is 90% confident but correct only 62% of the time is substantially overconfident on this group.",
 links:["https://arxiv.org/abs/1706.04599","https://arxiv.org/abs/1901.09192","https://arxiv.org/abs/2107.07511"]
 }
+,
+{
+title:"Can an AI combine familiar skills to solve a new problem?",
+hook:"General intelligence is not just learning many separate skills. It is using what you know in combinations you have never practised.",
+tags:["compositional generalisation","transfer","systematic reasoning"],
+idea:"Compositional generalisation is the ability to understand familiar pieces and combine them in unfamiliar ways. A person who knows the ideas 'red', 'circle' and 'small' can understand 'a small red circle' without memorising that exact phrase. Likewise, an agent that knows how to search, compare, calculate and explain should be able to combine those operations to solve a new task. This is different from retrieving a memorised example: the system must preserve the meaning of each component while handling a new combination. Researchers study this through systematic generalisation—whether a model can apply learned rules and concepts to combinations that were rare or absent in training.",
+why:"AGI is often associated with broad competence across tasks. Real environments constantly produce new combinations of familiar objects, rules and goals. A system that only succeeds on combinations it has already seen may look capable while remaining brittle. Compositionality could help an AI transfer knowledge, follow new instructions, plan with reusable skills and adapt without needing a separate training example for every possible situation.",
+experiment:"Create a tiny instruction language with four known operations: pick up, move, turn left and turn right. Teach an AI or a simple program what each operation means, then give it short sequences and check whether it executes them. Next, test a combination it has not seen before—for example, 'pick up the block, turn left twice, then move three steps'. Finally, change the object and environment while keeping the same rules. Record whether the system applies the known operations correctly, or whether it only imitates familiar sequences. For a fair test, keep the component meanings constant and make the novelty come from their combination.",
+failure:"A model may memorise frequent phrases or templates instead of learning reusable structure. It can understand each component in isolation yet fail when the sequence gets longer, the order changes or an unfamiliar object appears. A successful example also does not prove broad generalisation: the test may still resemble training data. Strong evidence requires held-out combinations, controlled changes, repeated trials and checks that the system follows the intended rules rather than exploiting shortcuts.",
+takeaway:"A flexible intelligence should not need to see every possible combination. It should be able to recombine what it knows—and show that the new combination still follows the rules.",
+q:"An AI understands 'move left' and 'move twice' separately, but has never seen 'move left twice'. What would be the strongest evidence of compositional generalisation?",
+a:"It repeats a memorised sequence that happens to look similar",
+b:"It correctly applies the known operations to the unseen combination",
+resultA:"That could be pattern matching. A familiar-looking sequence does not show that the system can compose the underlying operations.",
+resultB:"Exactly. The test is whether the system can preserve the meaning of known parts when they appear in a new combination.",
+links:["https://arxiv.org/abs/1711.00350","https://arxiv.org/abs/1912.09713"]
+}
 ];
 
 const research=[
@@ -93,7 +110,7 @@ function dayNumberForDate(date=new Date()){
 }
 
 // Day 02 is intentionally released alongside Day 01 on launch day.
-const RELEASED_DAY_COUNT = 46; // Day 46 published on 12 Dec 2026.
+const RELEASED_DAY_COUNT = 47; // Day 47 published on 24 Dec 2026.
 
 function publishedCount(){
   return Math.min(Math.max(dayNumberForDate()+1,RELEASED_DAY_COUNT),drops.length);
@@ -134,6 +151,7 @@ function dateForDay(index){
   if(index===43) return "5 Dec 2026";
   if(index===44) return "10 Dec 2026";
   if(index===45) return "12 Dec 2026";
+  if(index===46) return "24 Dec 2026";
   if(index===11) return "13 Oct 2026";
   if(index===12) return "14 Oct 2026";
   if(index===13) return "15 Oct 2026";

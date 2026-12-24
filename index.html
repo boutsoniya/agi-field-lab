@@ -27,25 +27,25 @@
 
 <section id="today" class="today-wrap">
   <div class="today-card">
-    <div class="today-top"><span class="eyebrow" id="todayLabel">TODAY'S DROP</span><span id="todayDate">12 Dec 2026</span></div>
+    <div class="today-top"><span class="eyebrow" id="todayLabel">TODAY'S DROP</span><span id="todayDate">24 Dec 2026</span></div>
     <div class="today-grid">
       <div>
-        <div class="drop-number" id="todayNumber">DAY 46</div>
-        <h2 id="todayTitle">Can an AI discover something it was never taught?</h2>
-        <p class="lead" id="todayHook">An intelligent system should do more than retrieve known answers. Can it form a new hypothesis, test it, and change its mind when the evidence disagrees?</p>
-        <div class="topic-tags" id="todayTags"><span>AI for science</span><span>hypothesis generation</span><span>experimental reasoning</span></div>
+        <div class="drop-number" id="todayNumber">DAY 47</div>
+        <h2 id="todayTitle">Can an AI combine familiar skills to solve a new problem?</h2>
+        <p class="lead" id="todayHook">General intelligence is not just learning many separate skills. It is using what you know in combinations you have never practised.</p>
+        <div class="topic-tags" id="todayTags"><span>compositional generalisation</span><span>transfer</span><span>systematic reasoning</span></div>
       </div>
       <div class="question-card">
         <span>BEFORE YOU READ</span>
-        <h3 id="predictionQuestion">An AI proposes a new explanation for a pattern. What is the strongest next step?</h3>
-        <div class="choice-row"><button data-choice="A">Ask it to make the explanation sound more convincing</button><button data-choice="B">Derive a testable prediction that could disprove it</button></div>
+        <h3 id="predictionQuestion">An AI understands 'move left' and 'move twice' separately, but has never seen 'move left twice'. What would be the strongest evidence of compositional generalisation?</h3>
+        <div class="choice-row"><button data-choice="A">It repeats a memorised sequence that happens to look similar</button><button data-choice="B">It correctly applies the known operations to the unseen combination</button></div>
         <p id="predictionResult" class="prediction-result">Choose an answer before reading.</p>
       </div>
     </div>
     <div class="drop-body">
-      <article><span class="label">THE IDEA</span><div id="idea">Scientific discovery is a cycle: observe a pattern, propose an explanation, derive a prediction, test it, and revise the explanation. AI can contribute at several stages. It can search large bodies of research, identify patterns in data, suggest candidate hypotheses, help design experiments, or analyse results. But a plausible hypothesis is not a discovery. The key step is connecting an idea to a test whose outcome could support or challenge it. A system that only produces impressive-sounding explanations is generating possibilities; a system that exposes those possibilities to evidence is participating in discovery.</div></article>
-      <article><span class="label">WHY IT MATTERS</span><div id="why">Many research problems involve more possible explanations than a person can examine manually. AI could help scientists explore chemical candidates, search biological relationships, analyse telescope data, or propose experiments. The opportunity is not to replace scientific judgement, but to widen the set of questions researchers can investigate and reduce the time between an observation and a useful test.</div></article>
-      <article class="experiment"><span class="label">TRY THIS</span><div id="experiment">Choose a small dataset with a clear measurable outcome. Ask an AI to identify one surprising pattern and propose two competing explanations. For each explanation, require a prediction that would differ between them. Then design the smallest experiment or data check that could distinguish the predictions. Before looking at the result, write down what outcome would make you reject each explanation. Finally, test it and see whether the AI updates its claim.</div></article>
+      <article><span class="label">THE IDEA</span><div id="idea">Compositional generalisation is the ability to understand familiar pieces and combine them in unfamiliar ways. A person who knows the ideas 'red', 'circle' and 'small' can understand 'a small red circle' without memorising that exact phrase. An agent should likewise combine familiar operations to solve a new task.</div></article>
+      <article><span class="label">WHY IT MATTERS</span><div id="why">AGI requires broad competence across tasks. Real environments constantly produce new combinations of familiar objects, rules and goals. A system that only succeeds on combinations it has already seen may look capable while remaining brittle. Compositionality could help an AI transfer knowledge, follow new instructions and plan with reusable skills.</div></article>
+      <article class="experiment"><span class="label">TRY THIS</span><div id="experiment">Create a tiny instruction language with four known operations: pick up, move, turn left and turn right. Teach an AI or a simple program what each operation means. Then test an unseen combination, such as 'pick up the block, turn left twice, then move three steps'. Change the object and environment while keeping the rules constant. Does the system recombine the operations correctly, or imitate familiar sequences?</div></article>
       <article id="day4Lab" class="lab-panel" hidden>
         <div class="label">INTERACTIVE LAB · HALLUCINATION CHECK</div>
         <h3>Can confidence predict truth?</h3>
@@ -78,13 +78,13 @@
           <span id="toolLabScore" class="lab-score"></span>
         </div>
       </article>
-      <article><span class="label">WHERE IT BREAKS</span><div id="failure">AI-generated hypotheses can be obvious, untestable, or based on patterns that disappear outside the original dataset. A system may invent supporting papers, overlook confounding variables, or keep defending an idea after contradictory evidence appears. A result is not reliable merely because code ran or a paper was drafted. Discovery requires reproducible methods, independent validation, and honest reporting of negative results.</div></article>
+      <article><span class="label">WHERE IT BREAKS</span><div id="failure">A model may memorise frequent phrases or templates instead of learning reusable structure. It can understand each component in isolation yet fail when the sequence gets longer, the order changes or an unfamiliar object appears. Strong evidence requires held-out combinations, controlled changes, repeated trials and checks that the system follows the intended rules rather than exploiting shortcuts.</div></article>
     </div>
     <div class="drop-footer">
-      <div class="takeaway-wrap"><span class="label">TAKEAWAY</span><strong id="takeaway">A new idea becomes scientific knowledge only when it risks being wrong—and survives a fair test.</strong></div>
+      <div class="takeaway-wrap"><span class="label">TAKEAWAY</span><strong id="takeaway">A flexible intelligence should not need to see every possible combination. It should be able to recombine what it knows—and show that the new combination still follows the rules.</strong></div>
       <div class="day-controls">
         <button class="day-btn" id="prevDay">← Previous</button>
-        <span id="dayStatus">DAY 46 OF 46</span>
+        <span id="dayStatus">DAY 47 OF 47</span>
         <button class="day-btn" id="nextDay">Next →</button>
       </div>
       <button class="primary small" id="saveToday">Save to notebook</button>
