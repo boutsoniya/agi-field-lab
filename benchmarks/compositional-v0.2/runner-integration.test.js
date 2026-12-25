@@ -1,8 +1,8 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const generator = require("./generator.js");
 const scoring = require("../compositional-v0.1/scoring.js");
+const generator = require("./generator.js");
 const { runExperiment } = require("../core/executor.js");
 const { createManualAdapter } = require("../core/manual-adapter.js");
 
