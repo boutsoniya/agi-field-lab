@@ -33,6 +33,8 @@ jobs:
           node --check benchmarks/multi-step-reasoning-v0.1/runner.js
           node --check benchmarks/memory-retrieval-v0.1/generator.js
           node --check benchmarks/memory-retrieval-v0.1/runner.js
+          node --check benchmarks/calibration-v0.1/scoring.js
+          node --check benchmarks/calibration-v0.1/runner.js
       - name: Run benchmark unit tests
         run: |
           node --test benchmarks/compositional-v0.1/scoring.test.js
@@ -40,3 +42,4 @@ jobs:
           node --test benchmarks/compositional-v0.2/generator.test.js
           node --test benchmarks/multi-step-reasoning-v0.1/generator.test.js
           node --test benchmarks/memory-retrieval-v0.1/generator.test.js
+          node --test benchmarks/calibration-v0.1/scoring.test.js
