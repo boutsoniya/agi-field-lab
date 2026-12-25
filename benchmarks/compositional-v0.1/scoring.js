@@ -47,13 +47,13 @@
     function execute(sequence) {
       const instructions = sequence.split(";").map(part => part.trim()).filter(Boolean);
       for (const instruction of instructions) {
-        const repeat = instruction.match(/^repeat\\s+\\[(.+)\\]\\s+twice$/i);
+        const repeat = instruction.match(/^repeat\s+\[(.+)\]\s+twice$/i);
         if (repeat) {
           execute(repeat[1]);
           execute(repeat[1]);
           continue;
         }
-        const turn = instruction.match(/^turn\\s+(left|right)(?:\\s+twice)?$/i);
+        const turn = instruction.match(/^turn\s+(left|right)(?:\s+twice)?$/i);
         if (turn) {
           const turns = /twice$/i.test(instruction) ? 2 : 1;
           for (let i = 0; i < turns; i++) {
@@ -62,7 +62,7 @@
           }
           continue;
         }
-        const move = instruction.match(/^move\\s+forward\\s+(once|twice|three times)$/i);
+        const move = instruction.match(/^move\s+forward\s+(once|twice|three times)$/i);
         if (move) {
           const count = move[1] === "once" ? 1 : move[1] === "twice" ? 2 : 3;
           const vectors = { N: [0, 1], E: [1, 0], S: [0, -1], W: [-1, 0] };
