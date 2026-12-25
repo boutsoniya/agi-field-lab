@@ -6,6 +6,8 @@ AGI Field Lab is evolving from a daily AI research journal into a practical lear
 
 > Understand capabilities. Measure limitations. Build better experiments.
 
+**Search topics:** Artificial General Intelligence (AGI), AGI research, AI research, machine intelligence, AI benchmarks, reasoning, learning and generalisation, AI agents, memory, world models, multimodal AI, and evaluation.
+
 [Explore the interactive lab](./index.html) · [Intelligence Atlas](./atlas/) · [Benchmark Lab](./benchmarks/) · [Roadmap](./ROADMAP.md) · [Benchmark development](./benchmarks/README.md) · [Contributing](./CONTRIBUTING.md)
 
 ## What you can do here
