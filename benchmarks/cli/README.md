@@ -48,7 +48,7 @@ Each run writes two local files:
 - A canonical JSON report that can be imported into the Comparison Lab.
 - An execution sidecar containing per-task raw outputs, adapter metadata and durations.
 
-By default, both are written under `reports/`. The seed, benchmark version, model identifier, prompt version, temperature, adapter and protocol are recorded. Execution is sequential and there are no hidden retries. Failed tasks are recorded separately and excluded from the relevant metric denominator.
+By default, both are written under `reports/`. The seed, benchmark version, model identifier, prompt version, temperature, adapter and protocol are recorded. Execution is sequential and there are no hidden retries. Malformed model responses are retained as incorrect outcomes in exact-match accuracy denominators, with raw replies preserved. Transport/provider failures are recorded separately and make the run incomplete; no canonical score report is written. Calibration runs also produce no score if any forecast response is malformed or an infrastructure failure occurs.
 
 The CLI makes no telemetry requests. It does not upload reports. The Ollama adapter only accepts loopback endpoints; the hosted adapter is opt-in and requires an environment-provided API key.
 
