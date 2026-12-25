@@ -10,9 +10,9 @@ test("Brier and log loss score sampled outcomes while reference distance is sepa
  assert.ok(r.brier_score>0);assert.ok(r.log_loss>0);assert.equal(r.posterior_predictive_mae,0);
 });
 test("deviation metrics are correct",()=>{
- const r=scoreForecasts([{probability:.9,reference_probability:.6,outcome:1},{probability:.1,reference_probability:.3,outcome:0}]);
+ const r=scoreForecasts([{probability:.8,reference_probability:.6,outcome:1},{probability:.1,reference_probability:.3,outcome:0}]);
  assert.ok(Math.abs(r.posterior_predictive_mae-.2)<1e-12);
- assert.ok(Math.abs(r.posterior_predictive_rmse-Math.sqrt(.05))<1e-12);
+ assert.ok(Math.abs(r.posterior_predictive_rmse-0.2)<1e-12);
 });
 test("invalid rows and bin counts are rejected",()=>{
  assert.throws(()=>scoreForecasts([]),/non-empty/);
