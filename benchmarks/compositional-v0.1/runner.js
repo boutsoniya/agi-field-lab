@@ -21,6 +21,10 @@ const root=document.querySelector("#tasks");
 const formState={};
 let latestReport=null;
 
+function renderRules(){
+ document.querySelector("#rules").innerHTML=RULES.map(rule=>`<li>${rule}</li>`).join("");
+}
+
 function renderTasks(){
  root.innerHTML=TASKS.map((task,index)=>`
   <article class="task" data-task="${task.id}">
@@ -50,6 +54,12 @@ function readAnswers(){
 function score(){
  const answers=readAnswers();
  const result=window.BenchmarkScoring.scoreAnswers(TASKS,answers);
+ const metadata={
+  provider:document.querySelector("#provider").value.trim()||null,
+  model_version:document.querySelector("#modelVersion").value.trim()||null,
+  temperature:document.querySelector("#temperature").value.trim()||null,
+  tool_access:document.querySelector("#toolAccess").value.trim()||null
+ };
  const outcomes=result.outcomes;
  outcomes.forEach(outcome=>{
   const card=root.querySelector(`[data-task="${outcome.task_id}"]`);
@@ -63,6 +73,8 @@ function score(){
   version:"0.1.0",
   capability:"compositional_generalisation",
   scoring:"exact_match_all_state_fields",
+  evaluation_protocol:"Shared rules and task text displayed in the browser; no hidden system prompt is prescribed.",
+  model:metadata,
   score:{correct:result.correct,total:result.total,percentage:result.percentage},
   rules:RULES,
   outcomes,
@@ -98,4 +110,5 @@ function exportReport(){
 document.querySelector("#scoreBtn").addEventListener("click",score);
 document.querySelector("#resetBtn").addEventListener("click",reset);
 document.querySelector("#exportBtn").addEventListener("click",exportReport);
+renderRules();
 renderTasks();
