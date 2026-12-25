@@ -51,7 +51,7 @@ No API key, paid model, account or backend service is required for the current s
 5. Report errors, uncertainty and limitations, not just aggregate scores.
 6. Document data provenance, licences, privacy and contamination risks.
 
-See the [benchmark development guide](./benchmarks/README.md). Early tasks are prototypes until independently reviewed and tested.
+See the [benchmark development guide](./benchmarks/README.md). Early tasks are prototypes until independently reviewed and tested. The [Node.js CLI](./benchmarks/cli/) runs supported benchmarks against local Ollama models or optional OpenAI-compatible hosted endpoints.
 
 ## Project structure
 
