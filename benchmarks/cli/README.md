@@ -20,7 +20,8 @@ node benchmarks/cli/run.js --benchmark compositional-v0.2 --adapter ollama --mod
 Calibration uses at least 100 events:
 
 ```sh
-node benchmarks/cli/run.js --benchmark calibration-v0.2 --adapter ollama --model qwen2.5:3b --seed 123 --count 200\nnode benchmarks/cli/run.js --benchmark calibration-v0.3 --adapter ollama --model qwen2.5:3b --seed 123 --count 200
+node benchmarks/cli/run.js --benchmark calibration-v0.2 --adapter ollama --model qwen2.5:3b --seed 123 --count 200
+node benchmarks/cli/run.js --benchmark calibration-v0.3 --adapter ollama --model qwen2.5:3b --seed 123 --count 200
 ```
 
 ## Optional hosted inference
