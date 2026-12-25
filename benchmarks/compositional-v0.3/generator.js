@@ -47,7 +47,7 @@
      id:"CG-003-"+(group==="short_sequence"?"S":"L")+"-"+String(tasks.filter(item=>item.task_group===group).length+1).padStart(3,"0"),
      task_group:group,
      operation_count:operations.length,
-     split:"held_out_composition",
+     split:"generated_evaluation",
      start,
      operations:operations.join("; ")
     };
@@ -69,12 +69,12 @@
     grammar:{movement:MOVES,rotation:TURNS},
     constraints:["at least two movement operations","at least two rotation operations","no adjacent inverse left/right turn pair","unique starting-state and operation signatures"],
     answer_generation:"deterministic reference simulator",
-    evaluation_split:"held-out operation combinations; primitive meanings are specified, but no example training set is supplied"
+    evaluation_split:"generated evaluation tasks; no training or example split is defined"
    },
    tasks:ordered,
    limitations:[
     "Synthetic movement-and-rotation grammar; not a validated general compositionality benchmark.",
-    "The held-out label refers to generated operation combinations, not a separately published training corpus.",
+    "Tasks are generated evaluation items; there is no training or example split from which to claim held-out generalisation.",
     "Short and long sequence groups differ in operation count; difficulty may also depend on start state and operation content.",
     "No adjacent inverse turns are generated, but longer sequences can still contain redundant or strategically simple substructures.",
     "Performance does not establish general intelligence."
