@@ -4,7 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { validateTaskSuite, simulateTask, scoreAnswers } = require("./scoring.js");
+const { TASKS, validateTaskSuite, simulateTask, scoreAnswers } = require("./scoring.js");
 
 const suite = JSON.parse(fs.readFileSync(path.join(__dirname, "task-suite.json"), "utf8"));
 const referenceAnswers = [
@@ -14,6 +14,10 @@ const referenceAnswers = [
   { task_id: "CG-001-D", answer: { x: 1, y: -1, d: "S" } },
   { task_id: "CG-001-E", answer: { x: 4, y: -1, d: "E" } }
 ];
+
+test("browser task definitions match the machine-readable suite", () => {
+  assert.deepEqual(TASKS, suite.tasks);
+});
 
 test("published task suite satisfies the structural contract", () => {
   assert.deepEqual(validateTaskSuite(suite), []);
