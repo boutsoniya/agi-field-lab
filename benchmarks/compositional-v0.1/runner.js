@@ -16,7 +16,7 @@ const TASKS = [
   {id:"CG-001-E",start:{x:2,y:2,d:"S"},ops:"move forward three times; turn left; move forward twice",expected:{x:4,y:-1,d:"E"},novelty:"Longer sequence with a changed starting orientation"}
 ];
 
-const directionOrder=["N","E","S","W"];
+const directionOrder=window.BenchmarkScoring.DIRECTIONS;
 const root=document.querySelector("#tasks");
 const formState={};
 let latestReport=null;
@@ -49,33 +49,28 @@ function readAnswers(){
 
 function score(){
  const answers=readAnswers();
- let correct=0;
- const outcomes=answers.map((entry,index)=>{
-  const expected=TASKS[index].expected;
-  const answer=entry.answer;
-  const complete=answer.x!==null&&Number.isFinite(answer.x)&&answer.y!==null&&Number.isFinite(answer.y)&&answer.d!==null;
-  const passed=complete&&answer.x===expected.x&&answer.y===expected.y&&answer.d===expected.d;
-  if(passed)correct++;
-  const card=root.querySelector(`[data-task="${entry.task_id}"]`);
+ const result=window.BenchmarkScoring.scoreAnswers(TASKS,answers);
+ const outcomes=result.outcomes;
+ outcomes.forEach(outcome=>{
+  const card=root.querySelector(`[data-task="${outcome.task_id}"]`);
   const feedback=card.querySelector(".feedback");
   feedback.hidden=false;
-  feedback.className="feedback "+(passed?"correct":"incorrect");
-  feedback.textContent=passed?"Exact state match.":`Expected (${expected.x}, ${expected.y}, ${expected.d}); received ${answer.x===null?"—":answer.x}, ${answer.y===null?"—":answer.y}, ${answer.d||"—"}.`;
-  return {...entry,expected,correct:passed};
+  feedback.className="feedback "+(outcome.correct?"correct":"incorrect");
+  feedback.textContent=outcome.correct?"Exact state match.":`Expected (${outcome.expected.x}, ${outcome.expected.y}, ${outcome.expected.d}); received ${outcome.answer.x===null?"—":outcome.answer.x}, ${outcome.answer.y===null?"—":outcome.answer.y}, ${outcome.answer.d||"—"}.`;
  });
  latestReport={
   benchmark_id:"AGI-FL-CG-001",
   version:"0.1.0",
   capability:"compositional_generalisation",
   scoring:"exact_match_all_state_fields",
-  score:{correct,total:TASKS.length,percentage:Math.round(correct/TASKS.length*100)},
+  score:{correct:result.correct,total:result.total,percentage:result.percentage},
   rules:RULES,
   outcomes,
   limitations:["Five fixed tasks only; not a validated benchmark.","Answers are entered by a human operator after running a model; no model API is connected.","Exact-match scoring does not evaluate explanation quality or the reasoning process.","Performance on this suite does not establish general intelligence."],
   evaluated_at:new Date().toISOString()
  };
- document.querySelector("#scoreValue").textContent=`${correct} / ${TASKS.length} · ${latestReport.score.percentage}%`;
- document.querySelector("#scoreSummary").textContent=correct===TASKS.length?"All submitted states matched the reference. Record the model version and repeat with controlled settings.":`${TASKS.length-correct} task(s) did not match the reference state. Inspect the errors rather than relying on the aggregate score alone.`;
+ document.querySelector("#scoreValue").textContent=`${result.correct} / ${result.total} · ${result.percentage}%`;
+ document.querySelector("#scoreSummary").textContent=result.correct===result.total?"All submitted states matched the reference. Record the model version and repeat with controlled settings.":`${result.total-result.correct} task(s) did not match the reference state. Inspect the errors rather than relying on the aggregate score alone.`;
  document.querySelector("#feedbackList").innerHTML=outcomes.map(o=>`<div class="feedback ${o.correct?"correct":"incorrect"}">${o.task_id}: ${o.correct?"PASS":"REVIEW"} · expected (${o.expected.x}, ${o.expected.y}, ${o.expected.d})</div>`).join("");
  document.querySelector("#result").classList.add("show");
  document.querySelector("#result").scrollIntoView({behavior:"smooth",block:"start"});
