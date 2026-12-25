@@ -121,3 +121,15 @@ Run its tests with:
 ```sh
 node --test benchmarks/memory-retrieval-v0.1/generator.test.js
 ```
+
+## Calibration and uncertainty v0.1
+
+The [Calibration & Uncertainty prototype](./calibration-v0.1/) asks participants to assign probabilities to synthetic binary events before revealing their fixed outcomes. It reports the Brier score, log loss, threshold accuracy and equal-width-bin expected calibration error (ECE). Lower Brier score, log loss and ECE are better; threshold accuracy uses a 0.5 decision threshold. The scorer supports probabilities at 0 and 1 using a small numerical floor for finite log loss.
+
+This is a small synthetic demonstration, not a validated model-calibration benchmark. The fixed questions are limited in scope, sample sizes are small, and ECE depends on binning choices. Do not infer robust calibration from a single run. Reports should be compared only with matching benchmark versions and clearly stated protocols.
+
+Run its tests with:
+
+```sh
+node --test benchmarks/calibration-v0.1/scoring.test.js
+```
