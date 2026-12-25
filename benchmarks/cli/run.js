@@ -244,7 +244,7 @@ async function main(argv=process.argv.slice(2)){
  process.stdout.write("Seed "+seed+" · "+count+" tasks · sequential execution\n");
  const result=await runExperiment({
   benchmark:benchmark.benchmark,tasks:benchmark.suite.tasks,adapter,model,settings:{temperature},seed,
-  protocol:{interface:"node-cli",prompt_version:benchmark.promptVersion,task_count:count,adapter:adapterId,base_url:baseUrl,temperature,tool_access:"none"},
+  protocol:{interface:"node-cli",prompt_version:benchmark.promptVersion,task_count:count,adapter:adapterId,base_url:baseUrl,temperature,tool_access:"none",retry_policy:"none"},
   evaluate:benchmark.evaluate,summarize:benchmark.summarize,limitations:benchmark.limitations,
   onTaskComplete:({completed,total,outcome})=>{
    if(completed%10===0||completed===total)process.stdout.write("Processed "+completed+"/"+total+(outcome.status==="error"?" · infrastructure failure: "+outcome.error.message:outcome.response_status==="invalid_format"?" · invalid model response":"")+"\n");
