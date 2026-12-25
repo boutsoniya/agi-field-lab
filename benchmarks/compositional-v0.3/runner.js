@@ -60,7 +60,7 @@ async function score() {
   const result = await window.BenchmarkExecutor.runExperiment({
     benchmark: { id: currentSuite.benchmark_id, version: currentSuite.version, capability: "compositional_generalisation" },
     tasks: currentSuite.tasks, adapter, model, seed: currentSuite.seed,
-    protocol: { task_count: currentSuite.task_count, generation: currentSuite.generation, description: "Seeded task generation; deterministic rules; human-entered model outputs; exact-match state scoring." },
+    protocol: { task_count: currentSuite.task_count, generation: currentSuite.generation, description: "Seeded task generation; adjacent inverse turns filtered; short and long sequence groups scored separately." },
     evaluate: ({ task, output }) => ({ ...window.BenchmarkScoring.scoreAnswers([task], [{ task_id: task.id, answer: output }]).outcomes[0], task_group: task.task_group }),
     summarize: ({ outcomes }) => {
       const metricFor = (items, id, label) => {
@@ -109,7 +109,7 @@ function exportReport() {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `agi-field-lab-cg-002-seed-${currentSuite.seed}.json`;
+  link.download = `agi-field-lab-cg-003-seed-${currentSuite.seed}.json`;
   link.click();
   URL.revokeObjectURL(url);
 }
