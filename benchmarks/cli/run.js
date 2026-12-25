@@ -32,6 +32,13 @@ function parseJsonObject(output){
  if(!value||typeof value!=="object"||Array.isArray(value))throw new TypeError("Expected a JSON object.");
  return value;
 }
+function parseStateAnswer(output){
+ const value=parseJsonObject(output);
+ if(!Number.isInteger(value.x)||!Number.isInteger(value.y)||!["N","E","S","W"].includes(value.d)){
+  throw new TypeError("Expected integer x and y fields and direction d as N, E, S or W.");
+ }
+ return value;
+}
 function parseProbability(output){
  const parsed=parseJsonObject(output);
  const value=parsed.probability;
@@ -58,7 +65,7 @@ function loadBenchmark(id,seed,count){
    ].join("\n"),
    evaluate:({task,output})=>{
     try {
-     const answer=parseJsonObject(output);
+     const answer=parseStateAnswer(output);
      const outcome=scoring.scoreAnswers([task],[{task_id:task.id,answer}]).outcomes[0];
      return {...outcome,response_status:"valid",raw_output:output};
     } catch(error) {
@@ -93,7 +100,7 @@ function loadBenchmark(id,seed,count){
    ].join("\n"),
    evaluate:({task,output})=>{
     try {
-     const answer=parseJsonObject(output);
+     const answer=parseStateAnswer(output);
      const outcome=scoring.scoreAnswers([task],[{task_id:task.id,answer}]).outcomes[0];
      return {...outcome,task_group:task.task_group,response_status:"valid",raw_output:output};
     } catch(error) {
@@ -228,4 +235,4 @@ async function main(argv=process.argv.slice(2)){
 if(require.main===module){
  main().catch(error=>{process.stderr.write("Error: "+error.message+"\n");process.exitCode=1;});
 }
-module.exports={parseArgs,parseJsonObject,parseProbability,loadBenchmark,help,main};
+module.exports={parseArgs,parseJsonObject,parseStateAnswer,parseProbability,loadBenchmark,help,main};
