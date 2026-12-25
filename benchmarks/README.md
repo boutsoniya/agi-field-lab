@@ -156,3 +156,18 @@ The [provider-neutral execution core](./core/) separates benchmark tasks from mo
 
 
 The Compositional Generalisation v0.1 browser runner now uses the shared execution engine and manual adapter. Its existing task UI and exact-match scorer remain intact; the integration test verifies that the engine produces a canonical report with the same scoring semantics. Other benchmark runners will migrate only after their task and scoring contracts are mapped explicitly.
+
+
+## Shared execution migration status
+
+All five browser benchmark runners now use the provider-neutral execution engine and manual adapter:
+
+- Compositional Generalisation v0.1
+- Compositional Generalisation v0.2
+- Multi-step Constraint Reasoning v0.1
+- Memory & Retrieval v0.1
+- Calibration & Uncertainty v0.1
+
+The browser interaction remains human-operated: users run a model separately and enter its responses or forecasts. The shared engine handles ordered task execution, explicit adapter errors, run metadata and canonical report creation. Benchmark-specific evaluators remain responsible for scoring. Calibration retains its Brier, log-loss, ECE and threshold-accuracy metrics as separate quantities; memory retrieval retains one outcome per question.
+
+Each migration has an integration test in the repository quality workflow. These tests verify structural integration and scoring contracts using deterministic fixtures; they are not empirical model evaluations or evidence of AGI.
