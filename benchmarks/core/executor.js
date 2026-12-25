@@ -118,8 +118,20 @@
 
     const completedAt = now();
     const summary = await summarize({ outcomes, tasks, executionRecords, cancelled });
+    const execution = {
+      run_id: id,
+      adapter_id: adapter.id,
+      started_at: startedAt.toISOString(),
+      completed_at: completedAt.toISOString(),
+      cancelled,
+      outcomes,
+      records: executionRecords
+    };
+    if (summary === null) {
+      return { report: null, execution };
+    }
     if (!summary || typeof summary !== "object" || !summary.results) {
-      throw new TypeError("summarize must return an object containing results.");
+      throw new TypeError("summarize must return an object containing results, or null to indicate that no valid score is available.");
     }
     const report = schema.createReport({
       benchmark,
@@ -142,17 +154,7 @@
       limitations: [...limitations, ...(cancelled ? ["Run was cancelled before all tasks completed."] : [])]
     });
 
-    return {
-      report,
-      execution: {
-        run_id: id,
-        adapter_id: adapter.id,
-        started_at: startedAt.toISOString(),
-        completed_at: completedAt.toISOString(),
-        cancelled,
-        records: executionRecords
-      }
-    };
+    return { report, execution };
   }
 
   return { runExperiment, validateTasks };
