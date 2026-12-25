@@ -43,33 +43,40 @@ function collect() {
   });
 }
 
-function score() {
-  const result = window.ConstraintReasoning.scoreAnswers(suite.tasks, collect());
+async function score() {
+  if (!suite) return;
+  const answers = collect();
+  const answerById = new Map(answers.map(item => [item.task_id, item.order]));
+  const adapter = window.BenchmarkManualAdapter.createManualAdapter(async ({ task }) => answerById.get(task.id) || []);
   const metadata = {
-    provider: document.querySelector("#provider").value.trim() || null,
-    model_version: document.querySelector("#model").value.trim() || null,
+    provider: document.querySelector("#provider").value.trim() || "manual",
+    model_version: document.querySelector("#model").value.trim() || "human-operated",
     temperature: document.querySelector("#temperature").value.trim() || null,
     tool_access: document.querySelector("#tools").value.trim() || null
   };
-  latestReport = window.BenchmarkReportSchema.createReport({
+  const result = await window.BenchmarkExecutor.runExperiment({
     benchmark: { id: suite.benchmark_id, version: suite.version, capability: "multi_step_constraint_reasoning" },
-    run: { id: "mr001-" + suite.seed + "-" + Date.now(), seed: suite.seed, evaluated_at: new Date().toISOString(),
-      protocol: { task_count: suite.task_count, generation: suite.generation, description: "Seeded five-item precedence puzzles; exact-order scoring; human-entered model outputs." } },
-    model: metadata,
-    results: { primary_metric: { id: "exact_order_accuracy", label: "Exact-order accuracy", value: result.percentage, direction: "higher_is_better", unit: "%" },
-      metrics: [{ id: "exact_order_accuracy", label: "Exact-order accuracy", value: result.percentage, direction: "higher_is_better", unit: "%" }] },
-    outcomes: result.outcomes.map(outcome => ({ task_id: outcome.task_id, correct: outcome.correct, submitted_order: outcome.submitted_order })),
+    tasks: suite.tasks, adapter, model: metadata, seed: suite.seed,
+    protocol: { task_count: suite.task_count, generation: suite.generation, description: "Seeded five-item precedence puzzles; exact-order scoring; human-entered model outputs." },
+    evaluate: ({ task, output }) => window.ConstraintReasoning.scoreAnswers([task], [{ task_id: task.id, order: output }]).outcomes[0],
+    summarize: ({ outcomes }) => {
+      const correct = outcomes.filter(item => item.correct === true).length;
+      const metric = { id: "exact_order_accuracy", label: "Exact-order accuracy", value: Math.round(correct / outcomes.length * 100), direction: "higher_is_better", unit: "%" };
+      return { results: { primary_metric: metric, metrics: [metric] } };
+    },
     limitations: suite.limitations
   });
-  document.querySelector("#scoreValue").textContent = `${result.correct} / ${result.total} · ${result.percentage}%`;
+  latestReport = result.report;
+  const outcomes = latestReport.outcomes;
+  const correct = outcomes.filter(item => item.correct === true).length;
+  document.querySelector("#scoreValue").textContent = `${correct} / ${outcomes.length} · ${Math.round(correct / outcomes.length * 100)}%`;
   document.querySelector("#resultText").textContent = `Seed ${suite.seed}; ${suite.task_count} puzzles. A task passes only when all five items are in the unique valid order.`;
-  document.querySelector("#details").innerHTML = result.outcomes.map(outcome =>
+  document.querySelector("#details").innerHTML = outcomes.map(outcome =>
     `<p class="feedback ${outcome.correct ? "pass" : "fail"}">${outcome.task_id}: ${outcome.correct ? "PASS" : "NOT PASSED"} · Reference order: ${outcome.expected_order.join(" → ")}</p>`
   ).join("");
   document.querySelector("#result").classList.add("show");
   document.querySelector("#result").scrollIntoView({ behavior: "smooth", block: "start" });
 }
-
 function download() {
   if (!latestReport) return;
   const blob = new Blob([JSON.stringify(latestReport, null, 2)], { type: "application/json" });
