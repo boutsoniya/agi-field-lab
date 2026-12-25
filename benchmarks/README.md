@@ -42,6 +42,18 @@ Each task should eventually be represented by a versioned record containing:
 
 The first prototype is available at [`compositional-v0.1/`](./compositional-v0.1/). Its machine-readable task suite is `task-suite.json`; the browser interface and Node-compatible scorer share the same scoring contract. This prototype is intentionally small and is not a stable benchmark release.
 
+## Comparing repeated runs
+
+The browser-based [Comparison Lab](./comparison/) imports one or more JSON reports exported by the prototype. It groups runs by benchmark version and model identity, then reports the mean, population standard deviation, minimum and maximum run score, and per-task accuracy. It can export the summary as JSON or CSV.
+
+All analysis runs locally in the browser; files are not uploaded. Reports with different temperature or tool-access settings are flagged as mixed-protocol groups. The summary is descriptive, not a leaderboard or a statistically powered model ranking. Use matched settings and report the number of runs.
+
+Run its tests with:
+
+```sh
+node --test benchmarks/comparison/comparison.test.js
+```
+
 ## Local validation
 
 From the repository root, run the scorer tests with Node.js 22 or later:
