@@ -266,7 +266,7 @@ async function main(argv=process.argv.slice(2)){
  await fs.writeFile(output,JSON.stringify(result.report,null,2)+"\n","utf8");
  process.stdout.write("Report: "+output+"\nExecution trace: "+sidecar+"\n");
  const primary=result.report.results.primary_metric;
- process.stdout.write("Primary metric: "+primary.label+" "+primary.value+" "+primary.unit+" · invalid model responses: "+invalidResponses+" · infrastructure failures: "+infrastructureFailures+"\\n");
+ process.stdout.write("Primary metric: "+primary.label+" "+primary.value+" "+primary.unit+" · invalid model responses: "+invalidResponses+" · infrastructure failures: "+infrastructureFailures+"\n");
 }
 if(require.main===module){
  main().catch(error=>{process.stderr.write("Error: "+error.message+"\n");process.exitCode=1;});
