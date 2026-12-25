@@ -45,16 +45,42 @@ function readAnswers(){
  });
 }
 
-function score(){
+async function score(){
  const answers=readAnswers();
- const result=window.BenchmarkScoring.scoreAnswers(TASKS,answers);
  const metadata={
-  provider:document.querySelector("#provider").value.trim()||null,
-  model_version:document.querySelector("#modelVersion").value.trim()||null,
+  provider:document.querySelector("#provider").value.trim()||"manual",
+  model_version:document.querySelector("#modelVersion").value.trim()||"human-operated",
   temperature:document.querySelector("#temperature").value.trim()||null,
   tool_access:document.querySelector("#toolAccess").value.trim()||null
  };
- const outcomes=result.outcomes;
+ const answerById=new Map(answers.map(item=>[item.task_id,item.answer]));
+ const adapter=window.BenchmarkManualAdapter.createManualAdapter(async ({task})=>answerById.get(task.id)||{});
+ const result=await window.BenchmarkExecutor.runExperiment({
+  benchmark:{id:"AGI-FL-CG-001",version:"0.1.0",capability:"compositional_generalisation"},
+  tasks:TASKS,
+  adapter,
+  model:metadata,
+  protocol:{
+   scoring:"exact_match_all_state_fields",
+   description:"Shared rules and task text displayed in the browser; model outputs are entered by a human operator.",
+   prompt_version:"shared-rules-v0.1"
+  },
+  evaluate:({task,output})=>window.BenchmarkScoring.scoreAnswers([task],[{task_id:task.id,answer:output}]).outcomes[0],
+  summarize:({outcomes})=>{
+   const correct=outcomes.filter(outcome=>outcome.correct===true).length;
+   const percentage=Math.round((correct/outcomes.length)*100);
+   const metric={id:"exact_match_accuracy",label:"Exact-match accuracy",value:percentage,direction:"higher_is_better",unit:"%"};
+   return {results:{primary_metric:metric,metrics:[metric]}};
+  },
+  limitations:[
+   "Five fixed tasks only; not a validated benchmark.",
+   "Answers are entered by a human operator after running a model; no model API is connected.",
+   "Exact-match scoring does not evaluate explanation quality or the reasoning process.",
+   "Performance on this suite does not establish general intelligence."
+  ]
+ });
+ latestReport=result.report;
+ const outcomes=latestReport.outcomes;
  outcomes.forEach(outcome=>{
   const card=root.querySelector(`[data-task="${outcome.task_id}"]`);
   const feedback=card.querySelector(".feedback");
@@ -62,16 +88,11 @@ function score(){
   feedback.className="feedback "+(outcome.correct?"correct":"incorrect");
   feedback.textContent=outcome.correct?"Exact state match.":`Expected (${outcome.expected.x}, ${outcome.expected.y}, ${outcome.expected.d}); received ${outcome.answer.x===null?"—":outcome.answer.x}, ${outcome.answer.y===null?"—":outcome.answer.y}, ${outcome.answer.d||"—"}.`;
  });
- latestReport=BenchmarkReportSchema.createReport({
-  benchmark:{id:"AGI-FL-CG-001",version:"0.1.0",capability:"compositional_generalisation"},
-  run:{id:"cg001-"+Date.now(),evaluated_at:new Date().toISOString(),protocol:{scoring:"exact_match_all_state_fields",description:"Shared rules and task text displayed in the browser; no hidden system prompt is prescribed."}},
-  model:metadata,
-  results:{primary_metric:{id:"exact_match_accuracy",label:"Exact-match accuracy",value:result.percentage,direction:"higher_is_better",unit:"%"},metrics:[{id:"exact_match_accuracy",label:"Exact-match accuracy",value:result.percentage,direction:"higher_is_better",unit:"%"}]},
-  outcomes,
-  limitations:["Five fixed tasks only; not a validated benchmark.","Answers are entered by a human operator after running a model; no model API is connected.","Exact-match scoring does not evaluate explanation quality or the reasoning process.","Performance on this suite does not establish general intelligence."]
- });
- document.querySelector("#scoreValue").textContent=`${result.correct} / ${result.total} · ${result.percentage}%`;
- document.querySelector("#scoreSummary").textContent=result.correct===result.total?"All submitted states matched the reference. Record the model version and repeat with controlled settings.":`${result.total-result.correct} task(s) did not match the reference state. Inspect the errors rather than relying on the aggregate score alone.`;
+ const correct=outcomes.filter(outcome=>outcome.correct===true).length;
+ const total=outcomes.length;
+ const percentage=Math.round((correct/total)*100);
+ document.querySelector("#scoreValue").textContent=`${correct} / ${total} · ${percentage}%`;
+ document.querySelector("#scoreSummary").textContent=correct===total?"All submitted states matched the reference. Record the model version and repeat with controlled settings.":`${total-correct} task(s) did not match the reference state. Inspect the errors rather than relying on the aggregate score alone.`;
  document.querySelector("#feedbackList").innerHTML=outcomes.map(o=>`<div class="feedback ${o.correct?"correct":"incorrect"}">${o.task_id}: ${o.correct?"PASS":"REVIEW"} · expected (${o.expected.x}, ${o.expected.y}, ${o.expected.d})</div>`).join("");
  document.querySelector("#result").classList.add("show");
  document.querySelector("#result").scrollIntoView({behavior:"smooth",block:"start"});
@@ -96,7 +117,7 @@ function exportReport(){
  URL.revokeObjectURL(url);
 }
 
-document.querySelector("#scoreBtn").addEventListener("click",score);
+document.querySelector("#scoreBtn").addEventListener("click",()=>{score().catch(error=>{document.querySelector("#scoreSummary").textContent="Evaluation could not be completed: "+error.message;document.querySelector("#result").classList.add("show");});});
 document.querySelector("#resetBtn").addEventListener("click",reset);
 document.querySelector("#exportBtn").addEventListener("click",exportReport);
 renderRules();
