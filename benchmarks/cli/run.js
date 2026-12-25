@@ -83,7 +83,7 @@ function loadBenchmark(id,seed,count){
     task.operations,
     "Return exactly one JSON object with integer fields x and y and direction field d whose value is N, E, S or W.",
     "Do not include reasoning or markdown."
-   ].join("\\n"),
+   ].join("\n"),
    evaluate:({task,output})=>{
     const answer=parseJsonObject(output);
     const outcome=scoring.scoreAnswers([task],[{task_id:task.id,answer}]).outcomes[0];
