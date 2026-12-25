@@ -8,7 +8,7 @@ AGI Field Lab is evolving from a daily AI research journal into a practical lear
 
 **Search topics:** Artificial General Intelligence (AGI), AGI research, AI research, machine intelligence, AI benchmarks, reasoning, learning and generalisation, AI agents, memory, world models, multimodal AI, and evaluation.
 
-[Explore the interactive lab](./index.html) · [Intelligence Atlas](./atlas/) · [Benchmark Lab](./benchmarks/) · [Roadmap](./ROADMAP.md) · [Benchmark development](./benchmarks/README.md) · [Contributing](./CONTRIBUTING.md)
+[Explore the interactive lab](./index.html) · [Intelligence Atlas](./atlas/) · [Benchmark Lab](./benchmarks/) · [Roadmap](./ROADMAP.md) · [Benchmark development](./benchmarks/README.md) · [Reusable foundation](./docs/REUSABLE_FOUNDATION.md) · [Contributing](./CONTRIBUTING.md)
 
 ## What you can do here
 
@@ -62,6 +62,7 @@ See the [benchmark development guide](./benchmarks/README.md). Early tasks are p
 - benchmarks/ — benchmark design and evaluation work
 - docs/ — architecture and contributor documentation
 - .github/ — CI and contribution templates
+- docs/REUSABLE_FOUNDATION.md — shared architecture and preservation policy
 - ROADMAP.md — long-term learning roadmap
 - RESOURCES.md — curated research and developer resources
 
