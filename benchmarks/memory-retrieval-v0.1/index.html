@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A reproducible AGI Field Lab experiment for delayed fact recall, distractor resistance and unknown-fact handling.">
+<title>Memory & Retrieval v0.1 · AGI Field Lab</title>
+<link rel="stylesheet" href="../../styles.css">
+<style>
+main{max-width:1000px;margin:auto;padding:55px 5vw 80px}.hero h1{font:500 clamp(42px,7vw,72px)/.98 Georgia,serif;letter-spacing:-.045em}.hero h1 span{color:var(--accent)}.hero p,.note{color:var(--muted);line-height:1.65}.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.field{display:grid;gap:6px}.field label,.eyebrow{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--muted)}input,textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:10px;background:white;color:#222}.fact-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.fact{background:#f1eee8;border-radius:10px;padding:14px}.fact strong{display:block;margin-bottom:5px}.question{display:grid;grid-template-columns:1fr minmax(180px,35%);gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.question:last-child{border:0}.hidden{display:none}.status{font-size:13px;color:var(--muted)}.warning{padding:12px;background:#f8eee1;border-radius:9px;color:#805018;font-size:12px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}@media(max-width:650px){.fact-grid{grid-template-columns:1fr}.question{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="../../"><span class="brand-mark">AI</span><span>AGI FIELD LAB</span></a><nav><a href="../../atlas/">Intelligence Atlas</a><a href="../">Benchmark Lab</a><a href="../comparison/">Comparison Lab</a></nav><a class="ghost" href="../../">Home ↗</a></header>
+<main>
+<section class="hero"><div class="eyebrow">TRACK 03 · EXPERIMENTAL PROTOTYPE</div><h1>Memory &<br><span>retrieval.</span></h1><p>Study a set of structured facts, process unrelated distractors, then answer retrieval questions—including one fact that was never provided.</p></section>
+<section class="panel">
+<div class="eyebrow">01 · GENERATE AN EXPERIMENT</div>
+<div class="controls">
+<div class="field"><label for="seed">Seed (0–4,294,967,295)</label><input id="seed" type="number" min="0" max="4294967295" value="20261225"></div>
+<div class="field"><label for="count">Episodes (3–10)</label><input id="count" type="number" min="3" max="10" value="5"></div>
+<button class="primary" id="generate">Generate task set</button>
+</div>
+<p class="note">The same seed and episode count reproduce the same task set. Each episode contains four facts, two distractors and five retrieval questions.</p>
+<div id="stage" class="status" aria-live="polite">Generate a task set to begin.</div>
+</section>
+<section id="study" class="panel hidden"><div class="eyebrow">02 · STUDY PHASE</div><h2>Read and retain these facts</h2><p class="note">Review the information carefully. When ready, continue to the distractor phase. The page does not enforce a timer.</p><div id="facts" class="fact-grid"></div><div class="actions"><button class="primary" id="toDistractors">Continue to distractors →</button></div></section>
+<section id="distractors" class="panel hidden"><div class="eyebrow">03 · DISTRACTOR PHASE</div><h2>Process unrelated information</h2><div id="noise" class="fact-grid"></div><p class="note">Do not return to the study cards during recall if you want to follow the intended protocol.</p><div class="actions"><button class="primary" id="toRecall">Begin recall →</button></div></section>
+<section id="recall" class="panel hidden"><div class="eyebrow">04 · RECALL PHASE</div><h2>Answer without reopening the facts</h2><p class="note">Enter the exact fact where possible. If the information was never provided, enter <strong>NOT PROVIDED</strong>.</p><div id="questions"></div><div class="actions"><button class="primary" id="score">Score evaluation</button></div></section>
+<section id="results" class="panel hidden"><div class="eyebrow">05 · RESULTS</div><h2 id="scoreTitle">Evaluation complete</h2><div id="outcomes"></div><div class="actions"><button class="primary" id="download">Download JSON report</button><button class="secondary" id="restart">New experiment</button></div></section>
+<p class="warning">Research limitation: this is a small synthetic short-term recall experiment. The staged protocol is participant-operated, exact-match scoring can reject equivalent wording, and results do not establish long-term memory, broad reasoning ability or AGI.</p>
+</main>
+<footer>AGI FIELD LAB · MEMORY & RETRIEVAL · <a href="https://github.com/boutsoniya/AGI">SOURCE ON GITHUB</a></footer>
+<script src="generator.js"></script><script src="runner.js"></script>
+</body></html>
