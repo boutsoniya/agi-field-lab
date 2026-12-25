@@ -74,7 +74,7 @@ Read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening a pull request. For sub
 
 ## Development and quality
 
-The project is browser-first and static at this stage. It avoids mandatory paid APIs and hosted infrastructure. GitHub Actions checks JavaScript syntax and runs the benchmark scorer's Node.js test suite. Run the same benchmark tests locally with `node --test benchmarks/compositional-v0.1/scoring.test.js` (Node.js 22 or later).
+The project is browser-first and static at this stage. It avoids mandatory paid APIs and hosted infrastructure. GitHub Actions checks JavaScript syntax and runs the benchmark scorer's Node.js test suite. Run the shared report contract and comparison tests locally with `node --test benchmarks/core/report-schema.test.js` and `node --test benchmarks/comparison/comparison.test.js`, alongside the individual benchmark suites (Node.js 22 or later).
 
 ## Roadmap
 
