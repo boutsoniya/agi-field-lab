@@ -19,11 +19,11 @@
     "total_tasks": 5
   },
   "tasks": [
-    {"id":"CG-001-A","start":{"x":0,"y":0,"d":"N"},"operations":"move forward twice; turn right; move forward once","expected":{"x":1,"y":2,"d":"E"}},
-    {"id":"CG-001-B","start":{"x":2,"y":-1,"d":"E"},"operations":"turn left twice; move forward three times","expected":{"x":-1,"y":-1,"d":"W"}},
-    {"id":"CG-001-C","start":{"x":2,"y":2,"d":"E"},"operations":"move forward once; turn left; move forward once","expected":{"x":3,"y":3,"d":"N"}},
-    {"id":"CG-001-D","start":{"x":0,"y":0,"d":"N"},"operations":"repeat [turn right; move forward] twice","expected":{"x":1,"y":-1,"d":"S"}},
-    {"id":"CG-001-E","start":{"x":2,"y":2,"d":"S"},"operations":"move forward three times; turn left; move forward twice","expected":{"x":4,"y":-1,"d":"E"}}
+    {"id":"CG-001-A","start":{"x":0,"y":0,"d":"N","novelty":"Known primitives in a new sequence"},"operations":"move forward twice; turn right; move forward once","expected":{"x":1,"y":2,"d":"E"}},
+    {"id":"CG-001-B","start":{"x":2,"y":-1,"d":"E","novelty":"Repeated rotation and movement"},"operations":"turn left twice; move forward three times","expected":{"x":-1,"y":-1,"d":"W"}},
+    {"id":"CG-001-C","start":{"x":2,"y":2,"d":"E","novelty":"Change of direction between movements"},"operations":"move forward once; turn left; move forward once","expected":{"x":3,"y":3,"d":"N"}},
+    {"id":"CG-001-D","start":{"x":0,"y":0,"d":"N","novelty":"Repeated action pattern"},"operations":"repeat [turn right; move forward] twice","expected":{"x":1,"y":-1,"d":"S"}},
+    {"id":"CG-001-E","start":{"x":2,"y":2,"d":"S","novelty":"Longer sequence with a changed starting orientation"},"operations":"move forward three times; turn left; move forward twice","expected":{"x":4,"y":-1,"d":"E"}}
   ],
   "limitations": [
     "Five fixed tasks only; not a validated benchmark.",
