@@ -1,0 +1,119 @@
+# Benchmark Core
+
+The shared core is the compatibility layer for every AGI Field Lab evaluation series.
+
+## Report schema v1.0.0
+
+Browser runners and external tools should emit a report with these top-level fields:
+
+| Field | Purpose |
+|---|---|
+| `schema_version` | Version of the shared report contract |
+| `benchmark` | Stable benchmark ID, benchmark version and capability |
+| `run` | Unique run ID, seed when applicable, timestamp and protocol |
+| `model` | Provider, model version and relevant execution settings |
+| `results` | Primary metric and the complete set of reported metrics |
+| `outcomes` | One record per uniquely identified task/observation |
+| `limitations` | Known validity, protocol and interpretation limits |
+
+### Metric contract
+
+Every metric must have:
+
+- `id`: stable machine-readable identifier.
+- `label`: human-readable name.
+- `value`: finite numeric value.
+- `direction`: `higher_is_better` or `lower_is_better`.
+- `unit`: explicit unit or scale.
+
+Do not compare, average or rank metrics with different IDs, units, directions or benchmark versions. A report may contain several metrics; the Comparison Lab creates a separate summary for each metric. The primary metric is the headline measure, not permission to discard secondary metrics.
+
+### Outcome contract
+
+Every outcome must have a unique `task_id` within the run. For grouped tasks, preserve the parent identifier separately (for example, `episode_id`). Include `correct: true/false` only when the benchmark has a defensible binary correctness rule. Probability forecasts, free-form judgements and non-binary measurements must not be coerced into accuracy.
+
+### Example
+
+```json
+{
+  "schema_version": "1.0.0",
+  "benchmark": {
+    "id": "AGI-FL-CAL-001",
+    "version": "0.1.0",
+    "capability": "probabilistic_calibration"
+  },
+  "run": {
+    "id": "calibration-42-unique",
+    "seed": 42,
+    "evaluated_at": "2026-12-25T10:00:00.000Z",
+    "protocol": {
+      "bin_count": 5,
+      "threshold": 0.5
+    }
+  },
+  "model": {
+    "provider": "Local",
+    "model_version": "Example model",
+    "temperature": 0,
+    "tool_access": "none"
+  },
+  "results": {
+    "primary_metric": {
+      "id": "brier_score",
+      "label": "Brier score",
+      "value": 0.18,
+      "direction": "lower_is_better",
+      "unit": "score"
+    },
+    "metrics": [
+      {
+        "id": "brier_score",
+        "label": "Brier score",
+        "value": 0.18,
+        "direction": "lower_is_better",
+        "unit": "score"
+      }
+    ]
+  },
+  "outcomes": [
+    {
+      "task_id": "Q-001",
+      "probability": 0.8,
+      "outcome": 1
+    }
+  ],
+  "limitations": [
+    "Illustrative record; not an empirical result."
+  ]
+}
+```
+
+## Use the shared helper
+
+The same file supports Node.js tests and browser use:
+
+```js
+// Browser: load report-schema.js before the benchmark runner.
+const report = BenchmarkReportSchema.createReport(input);
+
+// Node.js:
+const schema = require("./report-schema.js");
+const errors = schema.validateReport(report);
+const normalized = schema.normalizeReport(report);
+```
+
+- `createReport(input)` builds a canonical report and throws when required fields are invalid.
+- `validateReport(report)` returns a list of validation errors.
+- `normalizeReport(report)` returns a common internal representation. It also reads legacy v0.x accuracy reports so older exports remain importable.
+
+## Versioning and migration
+
+- Add optional, non-breaking metadata without changing the meaning of existing fields.
+- If a field's meaning, requiredness or structure changes incompatibly, publish a new schema version.
+- Keep legacy readers while migration is practical; do not silently reinterpret old data.
+- Keep benchmark version separate from report schema version. A task-set change is a benchmark-version change, not automatically a schema change.
+- Preserve raw report exports. Normalization is a read-time compatibility layer, not a destructive migration.
+
+## Research integrity
+
+A valid JSON report is not automatically a valid experiment. The schema checks structure, not construct validity, task quality, prompt fidelity, model identity or protocol compliance. Those must be documented and reviewed by each benchmark series.
