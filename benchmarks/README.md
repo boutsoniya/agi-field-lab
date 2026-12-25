@@ -191,7 +191,7 @@ A [Node.js CLI runner](./cli/) supports local Ollama inference and an optional O
 
 The current [v0.3 prototype](./compositional-v0.3/) generates two task groups from a reproducible seed: short sequences with 4–5 primitive operations and long sequences with 6–8. It rejects any task containing an adjacent inverse turn pair (left immediately followed by right, or vice versa), which removes a simple local cancellation shortcut present in some v0.2 tasks. Each group is scored separately as well as overall, so a single aggregate cannot hide a short/long performance gap.
 
-The generator still uses a narrow movement-and-rotation grammar. Its `held_out_composition` label refers to generated operation combinations; it does not claim a published training corpus or independently validated generalisation split. The old [v0.2 suite](./compositional-v0.2/) remains available for historical report compatibility.
+The generator still uses a narrow movement-and-rotation grammar. Its `generated_evaluation` label describes generated evaluation items; there is no training or example split, so the benchmark does not claim held-out generalisation. The old [v0.2 suite](./compositional-v0.2/) remains available for historical report compatibility.
 
 Run v0.3 tests with:
 
