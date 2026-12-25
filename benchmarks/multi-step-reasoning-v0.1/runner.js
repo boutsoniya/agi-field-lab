@@ -51,20 +51,16 @@ function score() {
     temperature: document.querySelector("#temperature").value.trim() || null,
     tool_access: document.querySelector("#tools").value.trim() || null
   };
-  latestReport = {
-    benchmark_id: suite.benchmark_id,
-    version: suite.version,
-    capability: "multi_step_constraint_reasoning",
-    seed: suite.seed,
-    task_count: suite.task_count,
-    generation: suite.generation,
-    evaluation_protocol: "Seeded five-item precedence puzzles; exact-order scoring; human-entered model outputs.",
+  latestReport = window.BenchmarkReportSchema.createReport({
+    benchmark: { id: suite.benchmark_id, version: suite.version, capability: "multi_step_constraint_reasoning" },
+    run: { id: "mr001-" + suite.seed + "-" + Date.now(), seed: suite.seed, evaluated_at: new Date().toISOString(),
+      protocol: { task_count: suite.task_count, generation: suite.generation, description: "Seeded five-item precedence puzzles; exact-order scoring; human-entered model outputs." } },
     model: metadata,
-    score: { correct: result.correct, total: result.total, percentage: result.percentage },
+    results: { primary_metric: { id: "exact_order_accuracy", label: "Exact-order accuracy", value: result.percentage, direction: "higher_is_better", unit: "%" },
+      metrics: [{ id: "exact_order_accuracy", label: "Exact-order accuracy", value: result.percentage, direction: "higher_is_better", unit: "%" }] },
     outcomes: result.outcomes.map(outcome => ({ task_id: outcome.task_id, correct: outcome.correct, submitted_order: outcome.submitted_order })),
-    limitations: suite.limitations,
-    evaluated_at: new Date().toISOString()
-  };
+    limitations: suite.limitations
+  });
   document.querySelector("#scoreValue").textContent = `${result.correct} / ${result.total} · ${result.percentage}%`;
   document.querySelector("#resultText").textContent = `Seed ${suite.seed}; ${suite.task_count} puzzles. A task passes only when all five items are in the unique valid order.`;
   document.querySelector("#details").innerHTML = result.outcomes.map(outcome =>
