@@ -48,6 +48,9 @@ jobs:
           node --check benchmarks/calibration-v0.2/generator.js
           node --check benchmarks/calibration-v0.2/scoring.js
           node --check benchmarks/calibration-v0.2/runner.js
+          node --check benchmarks/calibration-v0.3/generator.js
+          node --check benchmarks/calibration-v0.3/scoring.js
+          node --check benchmarks/calibration-v0.3/runner.js
       - name: Run benchmark unit tests
         run: |
           node --test benchmarks/compositional-v0.1/scoring.test.js
@@ -71,3 +74,6 @@ jobs:
           node --test benchmarks/calibration-v0.2/generator.test.js
           node --test benchmarks/calibration-v0.2/scoring.test.js
           node --test benchmarks/calibration-v0.2/runner-integration.test.js
+          node --test benchmarks/calibration-v0.3/generator.test.js
+          node --test benchmarks/calibration-v0.3/scoring.test.js
+          node --test benchmarks/calibration-v0.3/runner-integration.test.js
