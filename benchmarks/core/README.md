@@ -170,3 +170,30 @@ const adapter = createManualAdapter(async ({ task }) => {
 - Record provider/model identity and execution settings where known. Mark unavailable metadata as unknown rather than guessing.
 - Raw outputs are returned in the execution artifact; treat them as potentially sensitive and store/share them deliberately.
 - A successful run means the protocol executed and produced a structurally valid report. It does not validate the benchmark's scientific construct or establish general intelligence.
+
+
+## Optional local Ollama adapter
+
+The core includes an optional Ollama adapter for contributors who run Ollama on their own machine. It uses the local `/api/chat` endpoint, disables streaming for deterministic response handling, forwards cancellation, and records token/duration metadata when Ollama returns it.
+
+```js
+const { createOllamaAdapter } = require("./ollama-adapter.js");
+
+const adapter = createOllamaAdapter({
+  model: "your-installed-model",
+  systemPrompt: "Follow the benchmark protocol exactly."
+});
+
+const result = await runExperiment({
+  // benchmark, tasks, model, evaluate and summarize as in the example above
+  adapter
+});
+```
+
+The adapter accepts only loopback base URLs (`localhost`, `127.0.0.1` or `::1`); it does not send tasks to a remote inference host. It has no API-key field and makes no telemetry requests. The default prompt removes common reference-answer fields such as `expected`, `answer_key`, `outcome` and `correct`; benchmark authors should still review custom `buildPrompt` functions to ensure they do not leak labels or answer keys.
+
+### Browser access
+
+When using the GitHub Pages interface, the browser contacts Ollama on the contributor's own computer. Ollama may require its allowed-origin setting to include the GitHub Pages origin. On Windows, configure `OLLAMA_ORIGINS` for `https://boutsoniya.github.io` in the user's environment and restart Ollama. Do not expose Ollama's port to the public internet. If local CORS or browser restrictions are inconvenient, run the adapter from a local Node.js script instead.
+
+This adapter is optional. The manual adapter remains the default path and no model download, installation, account, payment or remote service is required by AGI Field Lab.
