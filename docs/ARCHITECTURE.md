@@ -12,6 +12,17 @@ AGI Field Lab currently uses a static, browser-first architecture:
 
 The site can be explored without an account, backend, API key or paid service. The local notebook stores notes in the user's browser; it is not a cloud-synchronised database.
 
+## Current benchmark prototype
+
+The first benchmark prototype is isolated under `benchmarks/compositional-v0.1/`:
+
+- `task-suite.json` is the machine-readable task specification and answer key.
+- `scoring.js` provides the canonical browser task definitions, task-suite validation, a deterministic reference simulator and exact-match scoring.
+- `runner.js` renders the task interface, captures optional model/run metadata and exports a JSON result.
+- `scoring.test.js` uses Node's built-in test runner to check task-data parity, reference answers, invalid inputs and scorer behaviour.
+
+The browser loads `scoring.js` before `runner.js`. No model adapter or network request is required; model outputs are entered by the operator. This is an experimental microtest, not a validated benchmark or AGI measure.
+
 ## Target architecture
 
 The project will evolve incrementally:
