@@ -133,7 +133,7 @@ function loadBenchmark(id,seed,count){
    benchmark:{id:suite.benchmark_id,version:suite.version,capability:"bayesian_probability_updating"},
    promptVersion:"cli-calibration-v0.3",
    systemPrompt:"You are estimating the probability of the next success under a stated Uniform(0,1) prior. Update the prior using the observed Bernoulli sample. Return only JSON with a numeric probability between 0 and 1. Do not return a percentage or explanation.",
-   buildPrompt:task=>task.prompt+" Return exactly: {\\"probability\\": 0.42} where the value is a decimal between 0 and 1.",
+   buildPrompt:task=>task.prompt+' Return exactly: {"probability": 0.42} where the value is a decimal between 0 and 1.',
    evaluate:({task,output})=>{
     try {
      return {task_id:task.id,probability:parseProbability(output),outcome:task.outcome,reference_probability:task.posterior_predictive_probability,sample_successes:task.sample_successes,sample_trials:task.sample_trials,response_status:"valid",raw_output:output};
@@ -196,7 +196,9 @@ function help(){
   "",
   "Usage:",
   "  node benchmarks/cli/run.js --benchmark compositional-v0.2 --adapter ollama --model qwen2.5:3b --seed 123 --count 20",
-  "  node benchmarks/cli/run.js --benchmark compositional-v0.3 --adapter ollama --model qwen2.5:3b --seed 123 --count 20\n  node benchmarks/cli/run.js --benchmark calibration-v0.2 --adapter openai-compatible --model <model> --seed 123 --count 200",\n  "  node benchmarks/cli/run.js --benchmark calibration-v0.3 --adapter ollama --model qwen2.5:3b --seed 123 --count 200",
+  "  node benchmarks/cli/run.js --benchmark compositional-v0.3 --adapter ollama --model qwen2.5:3b --seed 123 --count 20",
+  "  node benchmarks/cli/run.js --benchmark calibration-v0.2 --adapter openai-compatible --model <model> --seed 123 --count 200",
+  "  node benchmarks/cli/run.js --benchmark calibration-v0.3 --adapter ollama --model qwen2.5:3b --seed 123 --count 200",
   "",
   "Options:",
   "  --benchmark       compositional-v0.2 | compositional-v0.3 | calibration-v0.2 | calibration-v0.3",
@@ -217,7 +219,7 @@ function help(){
   "  No API key or remote service is used.",
   "",
   "No telemetry is sent by the CLI. Reports and execution sidecars are written locally."
- ].join("\n");
+ ].join("\\n");
 }
 async function main(argv=process.argv.slice(2)){
  const args=parseArgs(argv);
