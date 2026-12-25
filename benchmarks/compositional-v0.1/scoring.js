@@ -59,7 +59,6 @@
       instructions.push(sequence.slice(start).trim());
       if (depth !== 0) throw new Error("Unbalanced repeat brackets.");
       for (const instruction of instructions.filter(Boolean)) {
-      for (const instruction of instructions) {
         const repeat = instruction.match(/^repeat\s+\[(.+)\]\s+twice$/i);
         if (repeat) {
           execute(repeat[1]);
