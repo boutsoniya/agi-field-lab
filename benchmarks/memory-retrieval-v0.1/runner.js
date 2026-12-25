@@ -16,26 +16,39 @@
       show("study");$("stage").textContent=`Generated ${count} episodes · seed ${seed} · ${count*5} questions.`;
     }catch(error){$("stage").textContent=error.message;}
   }
-  function score(){
+  async function score() {
     if(!suite)return;
     const answers=Array.from(document.querySelectorAll("[data-question]")).map(el=>({question_id:el.dataset.question,answer:el.value}));
-    const result=MemoryRetrieval.scoreAnswers(suite.tasks,answers);
-    const evaluatedAt=new Date().toISOString();
+    const submitted=new Map(answers.map(item=>[item.question_id,item.answer]));
+    const tasks=suite.tasks.flatMap(episode=>episode.questions.map(question=>({
+      id:question.id,episode_id:episode.id,subject:episode.subject,field:question.field,prompt:question.prompt,
+      expected:episode.answer_key[question.field]
+    })));
+    const adapter=window.BenchmarkManualAdapter.createManualAdapter(async ({task})=>submitted.get(task.id)??"");
     const model={
-      provider:prompt("Provider / organization (optional):")||"unspecified",
-      model_version:prompt("Model identifier / version (optional):")||"unspecified",
+      provider:prompt("Provider / organization (optional):")||"manual",
+      model_version:prompt("Model identifier / version (optional):")||"human-operated",
       temperature:null,tool_access:"not_used"
     };
-    lastReport=BenchmarkReportSchema.createReport({
+    const result=await window.BenchmarkExecutor.runExperiment({
       benchmark:{id:suite.benchmark_id,version:suite.version,capability:"memory_retrieval"},
-      run:{id:"memory-"+suite.seed+"-"+Date.now(),seed:suite.seed,evaluated_at:evaluatedAt,protocol:suite.protocol},
-      model,
-      results:{primary_metric:{id:"exact_match_accuracy",label:"Exact-match accuracy",value:result.score,direction:"higher_is_better",unit:"fraction"},metrics:[{id:"exact_match_accuracy",label:"Exact-match accuracy",value:result.score,direction:"higher_is_better",unit:"fraction"}]},
-      outcomes:result.outcomes.map(o=>({task_id:o.question_id,episode_id:o.task_id,correct:o.correct,submitted:o.submitted_answer,expected:o.expected_answer})),
+      tasks,adapter,model,seed:suite.seed,protocol:suite.protocol,
+      evaluate:({task,output})=>({
+        task_id:task.id,episode_id:task.episode_id,correct:MemoryRetrieval.normalize(output)===MemoryRetrieval.normalize(task.expected),
+        submitted_answer:output,expected_answer:task.expected
+      }),
+      summarize:({outcomes})=>{
+        const correct=outcomes.filter(item=>item.correct===true).length;
+        const metric={id:"exact_match_accuracy",label:"Exact-match accuracy",value:outcomes.length?correct/outcomes.length:0,direction:"higher_is_better",unit:"fraction"};
+        return {results:{primary_metric:metric,metrics:[metric]}};
+      },
       limitations:suite.limitations
     });
-    $("scoreTitle").textContent=`${result.correct} / ${result.total} correct · ${(result.score*100).toFixed(1)}%`;
-    $("outcomes").innerHTML=result.outcomes.map(o=>`<p>${o.correct?"✓":"✗"} ${esc(o.question_id)} — expected: ${esc(o.expected_answer)}; submitted: ${esc(o.submitted_answer??"No answer")}</p>`).join("");
+    lastReport=result.report;
+    const outcomes=lastReport.outcomes;
+    const correct=outcomes.filter(item=>item.correct===true).length;
+    $("scoreTitle").textContent=`${correct} / ${outcomes.length} correct · ${(correct/outcomes.length*100).toFixed(1)}%`;
+    $("outcomes").innerHTML=outcomes.map(o=>`<p>${o.correct?"✓":"✗"} ${esc(o.task_id)} — expected: ${esc(o.expected_answer)}; submitted: ${esc(o.submitted_answer??"No answer")}</p>`).join("");
     hide("recall");show("results");$("stage").textContent="Evaluation scored. Export the JSON report to compare repeated runs.";
   }
   function download(){
