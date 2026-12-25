@@ -50,12 +50,14 @@ test("supports fail-fast mode", async () => {
 
 test("rejects malformed adapter results", async () => {
   const opts = options({ adapter: { id: "bad", async run() { return { value: 1 }; } } });
-  await assert.rejects(runExperiment(opts), /containing output/);
+  const result = await runExperiment(opts);
+  assert.equal(result.report.outcomes[0].status, "error");
+  assert.match(result.report.outcomes[0].error.message, /containing output/);
 });
 
 test("supports a human-operated adapter", async () => {
   const adapter = createManualAdapter(async ({ task }) => "human answer for " + task.id);
-  const opts = options({ adapter });
+  const opts = options({ adapter, model: { model_version: "human-entry" } });
   const result = await runExperiment(opts);
   assert.equal(result.report.model.provider, "manual");
   assert.equal(result.report.outcomes[0].response, "human answer for T1");
