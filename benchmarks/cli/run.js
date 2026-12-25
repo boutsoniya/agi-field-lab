@@ -219,7 +219,7 @@ function help(){
   "  No API key or remote service is used.",
   "",
   "No telemetry is sent by the CLI. Reports and execution sidecars are written locally."
- ].join("\\n");
+ ].join("\n");
 }
 async function main(argv=process.argv.slice(2)){
  const args=parseArgs(argv);
