@@ -6,7 +6,8 @@
  if(root)root.BenchmarkComparison=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(schema){
  function validateReport(report){return schema.normalizeReport(report).errors;}
- function protocolKey(p){return JSON.stringify({temperature:p.temperature??null,tool_access:p.tool_access??null,description:p.description??null});}
+ function stableValue(value){if(Array.isArray(value))return value.map(stableValue);if(value&&typeof value==="object")return Object.keys(value).sort().reduce((out,key)=>(out[key]=stableValue(value[key]),out),{});return value;}
+ function protocolKey(p){return JSON.stringify(stableValue(p||{}));}
  function summarizeReports(reports){
   if(!Array.isArray(reports))throw new TypeError("reports must be an array.");
   const invalid=[],valid=[];
