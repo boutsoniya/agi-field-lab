@@ -62,19 +62,14 @@ function score(){
   feedback.className="feedback "+(outcome.correct?"correct":"incorrect");
   feedback.textContent=outcome.correct?"Exact state match.":`Expected (${outcome.expected.x}, ${outcome.expected.y}, ${outcome.expected.d}); received ${outcome.answer.x===null?"—":outcome.answer.x}, ${outcome.answer.y===null?"—":outcome.answer.y}, ${outcome.answer.d||"—"}.`;
  });
- latestReport={
-  benchmark_id:"AGI-FL-CG-001",
-  version:"0.1.0",
-  capability:"compositional_generalisation",
-  scoring:"exact_match_all_state_fields",
-  evaluation_protocol:"Shared rules and task text displayed in the browser; no hidden system prompt is prescribed.",
+ latestReport=BenchmarkReportSchema.createReport({
+  benchmark:{id:"AGI-FL-CG-001",version:"0.1.0",capability:"compositional_generalisation"},
+  run:{id:"cg001-"+Date.now(),evaluated_at:new Date().toISOString(),protocol:{scoring:"exact_match_all_state_fields",description:"Shared rules and task text displayed in the browser; no hidden system prompt is prescribed."}},
   model:metadata,
-  score:{correct:result.correct,total:result.total,percentage:result.percentage},
-  rules:RULES,
+  results:{primary_metric:{id:"exact_match_accuracy",label:"Exact-match accuracy",value:result.percentage,direction:"higher_is_better",unit:"%"},metrics:[{id:"exact_match_accuracy",label:"Exact-match accuracy",value:result.percentage,direction:"higher_is_better",unit:"%"}]},
   outcomes,
-  limitations:["Five fixed tasks only; not a validated benchmark.","Answers are entered by a human operator after running a model; no model API is connected.","Exact-match scoring does not evaluate explanation quality or the reasoning process.","Performance on this suite does not establish general intelligence."],
-  evaluated_at:new Date().toISOString()
- };
+  limitations:["Five fixed tasks only; not a validated benchmark.","Answers are entered by a human operator after running a model; no model API is connected.","Exact-match scoring does not evaluate explanation quality or the reasoning process.","Performance on this suite does not establish general intelligence."]
+ });
  document.querySelector("#scoreValue").textContent=`${result.correct} / ${result.total} · ${result.percentage}%`;
  document.querySelector("#scoreSummary").textContent=result.correct===result.total?"All submitted states matched the reference. Record the model version and repeat with controlled settings.":`${result.total-result.correct} task(s) did not match the reference state. Inspect the errors rather than relying on the aggregate score alone.`;
  document.querySelector("#feedbackList").innerHTML=outcomes.map(o=>`<div class="feedback ${o.correct?"correct":"incorrect"}">${o.task_id}: ${o.correct?"PASS":"REVIEW"} · expected (${o.expected.x}, ${o.expected.y}, ${o.expected.d})</div>`).join("");
