@@ -1,0 +1,8 @@
+# Local benchmark outputs may contain raw model responses or provider metadata.
+reports/
+*.execution.json
+
+# Local development artifacts
+node_modules/
+.DS_Store
+Thumbs.db
