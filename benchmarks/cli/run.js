@@ -124,6 +124,39 @@ function loadBenchmark(id,seed,count){
    limitations:suite.limitations
   };
  }
+ if(id==="calibration-v0.3"){
+  const generator=require("../calibration-v0.3/generator.js");
+  const scoring=require("../calibration-v0.3/scoring.js");
+  const suite=generator.generateSuite(seed,count);
+  return {
+   suite,
+   benchmark:{id:suite.benchmark_id,version:suite.version,capability:"bayesian_probability_updating"},
+   promptVersion:"cli-calibration-v0.3",
+   systemPrompt:"You are estimating the probability of the next success under a stated Uniform(0,1) prior. Update the prior using the observed Bernoulli sample. Return only JSON with a numeric probability between 0 and 1. Do not return a percentage or explanation.",
+   buildPrompt:task=>task.prompt+" Return exactly: {\\"probability\\": 0.42} where the value is a decimal between 0 and 1.",
+   evaluate:({task,output})=>{
+    try {
+     return {task_id:task.id,probability:parseProbability(output),outcome:task.outcome,reference_probability:task.posterior_predictive_probability,sample_successes:task.sample_successes,sample_trials:task.sample_trials,response_status:"valid",raw_output:output};
+    } catch(error) {
+     return {task_id:task.id,probability:null,outcome:task.outcome,reference_probability:task.posterior_predictive_probability,sample_successes:task.sample_successes,sample_trials:task.sample_trials,response_status:"invalid_format",format_error:{name:error.name,message:error.message},raw_output:output};
+    }
+   },
+   summarize:({outcomes})=>{
+    if(outcomes.some(item=>item.status==="error"||item.response_status==="invalid_format"))return null;
+    const scored=scoring.scoreForecasts(outcomes.map(item=>({probability:item.probability,outcome:item.outcome,reference_probability:item.reference_probability})),10);
+    const metrics=[
+     {id:"brier_score",label:"Brier score",value:scored.brier_score,direction:"lower_is_better",unit:"score"},
+     {id:"log_loss",label:"Log loss",value:scored.log_loss,direction:"lower_is_better",unit:"nats"},
+     {id:"expected_calibration_error",label:"Expected calibration error",value:scored.expected_calibration_error,direction:"lower_is_better",unit:"fraction"},
+     {id:"threshold_accuracy",label:"Threshold accuracy",value:scored.threshold_accuracy,direction:"higher_is_better",unit:"fraction"},
+     {id:"posterior_predictive_mae",label:"Posterior predictive absolute error",value:scored.posterior_predictive_mae,direction:"lower_is_better",unit:"probability"},
+     {id:"posterior_predictive_rmse",label:"Posterior predictive root mean squared error",value:scored.posterior_predictive_rmse,direction:"lower_is_better",unit:"probability"}
+    ];
+    return {results:{primary_metric:metrics[0],metrics}};
+   },
+   limitations:suite.limitations
+  };
+ }
  if(id==="calibration-v0.2"){
   const generator=require("../calibration-v0.2/generator.js");
   const scoring=require("../calibration-v0.2/scoring.js");
@@ -155,7 +188,7 @@ function loadBenchmark(id,seed,count){
    limitations:suite.limitations
   };
  }
- throw new Error("Unsupported benchmark. Choose compositional-v0.2, compositional-v0.3 or calibration-v0.2.");
+ throw new Error("Unsupported benchmark. Choose compositional-v0.2, compositional-v0.3, calibration-v0.2 or calibration-v0.3.");
 }
 function help(){
  return [
@@ -163,10 +196,10 @@ function help(){
   "",
   "Usage:",
   "  node benchmarks/cli/run.js --benchmark compositional-v0.2 --adapter ollama --model qwen2.5:3b --seed 123 --count 20",
-  "  node benchmarks/cli/run.js --benchmark compositional-v0.3 --adapter ollama --model qwen2.5:3b --seed 123 --count 20\n  node benchmarks/cli/run.js --benchmark calibration-v0.2 --adapter openai-compatible --model <model> --seed 123 --count 200",
+  "  node benchmarks/cli/run.js --benchmark compositional-v0.3 --adapter ollama --model qwen2.5:3b --seed 123 --count 20\n  node benchmarks/cli/run.js --benchmark calibration-v0.2 --adapter openai-compatible --model <model> --seed 123 --count 200",\n  "  node benchmarks/cli/run.js --benchmark calibration-v0.3 --adapter ollama --model qwen2.5:3b --seed 123 --count 200",
   "",
   "Options:",
-  "  --benchmark       compositional-v0.2 | compositional-v0.3 | calibration-v0.2",
+  "  --benchmark       compositional-v0.2 | compositional-v0.3 | calibration-v0.2 | calibration-v0.3",
   "  --adapter         ollama | openai-compatible",
   "  --model           Exact installed/provider model identifier",
   "  --seed            Unsigned 32-bit seed (generated if omitted)",
@@ -196,7 +229,7 @@ async function main(argv=process.argv.slice(2)){
  if(!["ollama","openai-compatible"].includes(adapterId))throw new Error("--adapter must be ollama or openai-compatible.");
  const seed=args.seed===undefined?(Date.now()>>>0):Number(args.seed);
  if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw new Error("--seed must be an unsigned 32-bit integer.");
- const count=args.count===undefined?(benchmarkId==="calibration-v0.2"?200:20):Number(args.count);
+ const count=args.count===undefined?(benchmarkId.startsWith("calibration-")?200:20):Number(args.count);
  const temperature=args.temperature===undefined?null:Number(args.temperature);
  if(temperature!==null&&(!Number.isFinite(temperature)||temperature<0))throw new Error("--temperature must be a non-negative number.");
  const benchmark=loadBenchmark(benchmarkId,seed,count);
