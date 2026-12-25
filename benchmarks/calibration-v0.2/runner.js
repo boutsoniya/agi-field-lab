@@ -7,7 +7,7 @@
   try{
    suite=window.CalibrationV02.generateSuite(Number($("seed").value),Number($("count").value));
    report=null;
-   $("forecastList").innerHTML=suite.tasks.map(task=>`<label class="forecast"><span><strong>${esc(task.id)}</strong><p>${esc(task.prompt)}</p></span><span><input type="number" min="0" max="100" step="1" value="50" data-probability="${task.id}" aria-label="Probability for ${task.id}"> %</span></label>`).join("");
+   $("forecastList").innerHTML=suite.tasks.map(task=>`<label class="forecast"><span><strong>${esc(task.id)}</strong><p>${esc(task.prompt)}</p></span><span><input type="number" min="0" max="100" step="1" data-probability="${task.id}" aria-label="Probability for ${task.id}"> %</span></label>`).join("");
    $("status").textContent=`Generated ${suite.task_count} forecasts · seed ${suite.seed}. Outcomes are sampled from the stated base-rate process and remain hidden until submission.`;
    $("results").classList.add("hidden");$("questions").classList.remove("hidden");
   }catch(error){$("status").textContent=error.message;$("questions").classList.add("hidden");}
