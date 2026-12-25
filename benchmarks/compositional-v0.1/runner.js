@@ -61,13 +61,13 @@ async function score(){
  if(mode==="ollama"){
   adapter=window.BenchmarkOllamaAdapter.createOllamaAdapter({
    model:localModel,
-   systemPrompt:RULES.join("\\n"),
+   systemPrompt:RULES.join("\n"),
    buildPrompt:task=>[
     "Solve this movement-composition task.",
     "Starting state: ("+task.start.x+", "+task.start.y+", "+task.start.d+").",
     "Operations: "+task.operations,
     "Return exactly one JSON object with integer fields x, y and string field d (N, E, S or W). Do not include explanation."
-   ].join("\\n")
+   ].join("\n")
   });
  }else{
   const answers=readAnswers();
