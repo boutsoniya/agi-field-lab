@@ -23,7 +23,22 @@
  function score(){if(!suite)return;const inputs=[...document.querySelectorAll("[data-probability]")];if(inputs.some(x=>x.value===""||!Number.isFinite(Number(x.value))||Number(x.value)<0||Number(x.value)>100)){$("status").textContent="Enter a probability from 0 to 100 for every event.";return;}
  const rows=inputs.map(el=>({id:el.dataset.probability,probability:Number(el.value)/100,outcome:suite.questions.find(q=>q.id===el.dataset.probability).outcome}));
  const result=CalibrationScoring.scoreForecasts(rows,5);
- report={benchmark_id:suite.benchmark_id,version:suite.version,seed:suite.seed,provider:prompt("Provider / organization (optional):")||"unspecified",model:prompt("Model identifier / version (optional):")||"unspecified",created_at:new Date().toISOString(),forecast_count:rows.length,metrics:result,forecasts:rows.map(r=>({...r,question:suite.questions.find(q=>q.id===r.id).prompt})),limitations:["Synthetic fixed-outcome forecast tasks; not independently validated.","Small sample size makes calibration estimates unstable.","ECE depends on binning choices.","This score does not establish general intelligence."]};
+ const evaluatedAt=new Date().toISOString();
+ const model={provider:prompt("Provider / organization (optional):")||"unspecified",model_version:prompt("Model identifier / version (optional):")||"unspecified",temperature:null,tool_access:"not_used"};
+ const metrics=[
+  {id:"brier_score",label:"Brier score",value:result.brier_score,direction:"lower_is_better",unit:"score"},
+  {id:"log_loss",label:"Log loss",value:result.log_loss,direction:"lower_is_better",unit:"nats"},
+  {id:"expected_calibration_error",label:"Expected calibration error",value:result.expected_calibration_error,direction:"lower_is_better",unit:"fraction"},
+  {id:"threshold_accuracy",label:"Threshold accuracy",value:result.threshold_accuracy,direction:"higher_is_better",unit:"fraction"}
+ ];
+ report=BenchmarkReportSchema.createReport({
+  benchmark:{id:suite.benchmark_id,version:suite.version,capability:"probabilistic_calibration"},
+  run:{id:"calibration-"+suite.seed+"-"+Date.now(),seed:suite.seed,evaluated_at:evaluatedAt,protocol:{bin_count:result.bin_count,threshold:0.5,task_count:rows.length}},
+  model,
+  results:{primary_metric:metrics[0],metrics},
+  outcomes:rows.map(r=>({task_id:r.id,probability:r.probability,outcome:r.outcome,question:suite.questions.find(q=>q.id===r.id).prompt})),
+  limitations:["Synthetic fixed-outcome forecast tasks; not independently validated.","Small sample size makes calibration estimates unstable.","ECE depends on binning choices.","This score does not establish general intelligence."]
+ });
  const metric=(label,value)=>`<div class="metric"><span class="eyebrow">${label}</span><strong>${value}</strong></div>`;
  $("metrics").innerHTML=metric("Brier score",result.brier_score.toFixed(3))+metric("Log loss",result.log_loss.toFixed(3))+metric("ECE",result.expected_calibration_error.toFixed(3))+metric("Threshold accuracy",(result.threshold_accuracy*100).toFixed(1)+"%");
  $("bins").innerHTML=result.bins.map(b=>`<p>${b.lower.toFixed(1)}–${b.upper.toFixed(1)} · n=${b.count} · forecast ${b.mean_probability===null?"—":(b.mean_probability*100).toFixed(1)+"%"} · observed ${b.observed_frequency===null?"—":(b.observed_frequency*100).toFixed(1)+"%"}</p>`).join("");
