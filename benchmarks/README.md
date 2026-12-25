@@ -137,17 +137,21 @@ Run its tests with:
 node --test benchmarks/memory-retrieval-v0.1/generator.test.js
 ```
 
-## Calibration and uncertainty v0.1
+## Calibration and uncertainty v0.2
 
-The [Calibration & Uncertainty prototype](./calibration-v0.1/) asks participants to assign probabilities to synthetic binary events before revealing their fixed outcomes. It reports the Brier score, log loss, threshold accuracy and equal-width-bin expected calibration error (ECE). Lower Brier score, log loss and ECE are better; threshold accuracy uses a 0.5 decision threshold. The scorer supports probabilities at 0 and 1 using a small numerical floor for finite log loss.
+The current [Calibration & Uncertainty v0.2 experiment](./calibration-v0.2/) generates 100–1,000 reproducible binary events across nine disclosed base-rate strata (10% through 90%). Each event is sampled independently from its stratum's Bernoulli process using a seeded pseudo-random generator. Participants see the historical frequency and forecast the next event before the sampled outcome is revealed. The report contains Brier score, log loss, threshold accuracy and ten-bin expected calibration error (ECE); lower Brier, log loss and ECE are better, while threshold accuracy uses a 0.5 decision threshold.
 
-This is a small synthetic demonstration, not a validated model-calibration benchmark. The fixed questions are limited in scope, sample sizes are small, and ECE depends on binning choices. Do not infer robust calibration from a single run. Reports should be compared only with matching benchmark versions and clearly stated protocols.
+This corrects a methodological flaw in v0.1: fixed outcomes could arbitrarily reward or penalise a forecast even when it matched the stated event probability. v0.1 is retained as a historical format for old reports, but should not be used for new calibration claims. v0.2 is still a synthetic probability-interpretation exercise—not a validated real-world calibration benchmark. Finite samples vary by chance, ECE depends on binning, and the task tests forecasting from disclosed base rates rather than every aspect of a model's internal uncertainty. Compare multiple seeds and preserve exact model/prompt/settings metadata.
 
 Run its tests with:
 
 ```sh
-node --test benchmarks/calibration-v0.1/scoring.test.js
+node --test benchmarks/calibration-v0.2/generator.test.js
+node --test benchmarks/calibration-v0.2/scoring.test.js
+node --test benchmarks/calibration-v0.2/runner-integration.test.js
 ```
+
+The previous [Calibration & Uncertainty v0.1](./calibration-v0.1/) remains available for historical exports only. Its fixed outcomes are not suitable for evaluating calibration.
 
 
 ## Shared execution engine
