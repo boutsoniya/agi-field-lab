@@ -21,4 +21,6 @@ jobs:
         with:
           node-version: 22
       - name: Validate application JavaScript
-        run: node --check app.js
+        run: |
+            node --check app.js
+            node --check benchmarks/compositional-v0.1/runner.js

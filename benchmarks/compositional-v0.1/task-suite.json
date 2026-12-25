@@ -1,0 +1,34 @@
+{
+  "benchmark_id": "AGI-FL-CG-001",
+  "version": "0.1.0",
+  "title": "Compositional Generalisation: Direction and Movement",
+  "capability": "compositional_generalisation",
+  "task_type": "deterministic_state_transition",
+  "coordinate_system": {
+    "x_positive": "east",
+    "y_positive": "north",
+    "directions": ["N", "E", "S", "W"],
+    "left_turn": "counter_clockwise",
+    "right_turn": "clockwise",
+    "move_forward": "advance_one_unit"
+  },
+  "scoring": {
+    "method": "exact_match_all_state_fields",
+    "fields": ["x", "y", "d"],
+    "per_task_points": 1,
+    "total_tasks": 5
+  },
+  "tasks": [
+    {"id":"CG-001-A","start":{"x":0,"y":0,"d":"N"},"operations":"move forward twice; turn right; move forward once","expected":{"x":1,"y":2,"d":"E"}},
+    {"id":"CG-001-B","start":{"x":2,"y":-1,"d":"E"},"operations":"turn left twice; move forward three times","expected":{"x":-1,"y":-1,"d":"W"}},
+    {"id":"CG-001-C","start":{"x":2,"y":2,"d":"E"},"operations":"move forward once; turn left; move forward once","expected":{"x":3,"y":3,"d":"N"}},
+    {"id":"CG-001-D","start":{"x":0,"y":0,"d":"N"},"operations":"repeat [turn right; move forward] twice","expected":{"x":1,"y":-1,"d":"S"}},
+    {"id":"CG-001-E","start":{"x":2,"y":2,"d":"S"},"operations":"move forward three times; turn left; move forward twice","expected":{"x":4,"y":-1,"d":"E"}}
+  ],
+  "limitations": [
+    "Five fixed tasks only; not a validated benchmark.",
+    "Answers are entered by a human operator after running a model; no model API is connected.",
+    "Exact-match scoring does not evaluate explanation quality or the reasoning process.",
+    "Performance on this suite does not establish general intelligence."
+  ]
+}
