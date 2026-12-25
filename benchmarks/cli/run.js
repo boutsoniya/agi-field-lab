@@ -53,15 +53,18 @@ function loadBenchmark(id,seed,count){
     "Do not include reasoning or markdown."
    ].join("\n"),
    evaluate:({task,output})=>{
-    const answer=parseJsonObject(output);
-    const outcome=scoring.scoreAnswers([task],[{task_id:task.id,answer}]).outcomes[0];
-    return {...outcome,raw_output:output};
+    try {
+     const answer=parseJsonObject(output);
+     const outcome=scoring.scoreAnswers([task],[{task_id:task.id,answer}]).outcomes[0];
+     return {...outcome,response_status:"valid",raw_output:output};
+    } catch(error) {
+     return {task_id:task.id,correct:false,response_status:"invalid_format",format_error:{name:error.name,message:error.message},raw_output:output};
+    }
    },
    summarize:({outcomes})=>{
-    const completed=outcomes.filter(item=>item.status!=="error");
-    if(!completed.length)throw new Error("No compositional tasks completed; no score can be calculated.");
-    const correct=completed.filter(item=>item.correct===true).length;
-    const metric={id:"exact_match_accuracy",label:"Exact-match accuracy",value:correct/completed.length*100,direction:"higher_is_better",unit:"%"};
+    if(outcomes.some(item=>item.status==="error"))return null;
+    const correct=outcomes.filter(item=>item.correct===true).length;
+    const metric={id:"exact_match_accuracy",label:"Exact-match accuracy",value:correct/outcomes.length*100,direction:"higher_is_better",unit:"%"};
     return {results:{primary_metric:metric,metrics:[metric]}};
    },
    limitations:suite.limitations
@@ -85,16 +88,20 @@ function loadBenchmark(id,seed,count){
     "Do not include reasoning or markdown."
    ].join("\n"),
    evaluate:({task,output})=>{
-    const answer=parseJsonObject(output);
-    const outcome=scoring.scoreAnswers([task],[{task_id:task.id,answer}]).outcomes[0];
-    return {...outcome,task_group:task.task_group,raw_output:output};
+    try {
+     const answer=parseJsonObject(output);
+     const outcome=scoring.scoreAnswers([task],[{task_id:task.id,answer}]).outcomes[0];
+     return {...outcome,task_group:task.task_group,response_status:"valid",raw_output:output};
+    } catch(error) {
+     return {task_id:task.id,correct:false,task_group:task.task_group,response_status:"invalid_format",format_error:{name:error.name,message:error.message},raw_output:output};
+    }
    },
    summarize:({outcomes})=>{
+    if(outcomes.some(item=>item.status==="error"))return null;
     const metricFor=(items,id,label)=>{
-     const completed=items.filter(item=>item.status!=="error");
-     if(!completed.length)throw new Error("No completed tasks for "+label+".");
-     const correct=completed.filter(item=>item.correct===true).length;
-     return {id,label,value:correct/completed.length*100,direction:"higher_is_better",unit:"%"};
+     if(!items.length)throw new Error("No tasks for "+label+".");
+     const correct=items.filter(item=>item.correct===true).length;
+     return {id,label,value:correct/items.length*100,direction:"higher_is_better",unit:"%"};
     };
     const metrics=[
      metricFor(outcomes,"exact_match_accuracy_overall","Overall exact-match accuracy"),
@@ -116,11 +123,16 @@ function loadBenchmark(id,seed,count){
    promptVersion:"cli-calibration-v0.2",
    systemPrompt:"You are forecasting a binary event. Use the historical frequency in the task. Return only JSON with a numeric probability between 0 and 1. Do not return a percentage or explanation.",
    buildPrompt:task=>task.prompt+" Return exactly: {\"probability\": 0.42} where the value is a decimal between 0 and 1.",
-   evaluate:({task,output})=>({task_id:task.id,scenario_id:task.scenario_id,probability:parseProbability(output),outcome:task.outcome,raw_output:output}),
+   evaluate:({task,output})=>{
+    try {
+     return {task_id:task.id,scenario_id:task.scenario_id,probability:parseProbability(output),outcome:task.outcome,response_status:"valid",raw_output:output};
+    } catch(error) {
+     return {task_id:task.id,scenario_id:task.scenario_id,probability:null,outcome:task.outcome,response_status:"invalid_format",format_error:{name:error.name,message:error.message},raw_output:output};
+    }
+   },
    summarize:({outcomes})=>{
-    const completed=outcomes.filter(item=>item.status!=="error");
-    if(!completed.length)throw new Error("No calibration tasks completed; no score can be calculated.");
-    const scored=scoring.scoreForecasts(completed.map(item=>({probability:item.probability,outcome:item.outcome})),10);
+    if(outcomes.some(item=>item.status==="error"||item.response_status==="invalid_format"))return null;
+    const scored=scoring.scoreForecasts(outcomes.map(item=>({probability:item.probability,outcome:item.outcome})),10);
     const metrics=[
      {id:"brier_score",label:"Brier score",value:scored.brier_score,direction:"lower_is_better",unit:"score"},
      {id:"log_loss",label:"Log loss",value:scored.log_loss,direction:"lower_is_better",unit:"nats"},
