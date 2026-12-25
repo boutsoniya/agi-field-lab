@@ -185,3 +185,17 @@ Compositional Generalisation v0.1 now offers two execution modes: manual respons
 ## Command-line execution
 
 A [Node.js CLI runner](./cli/) supports local Ollama inference and an optional OpenAI-compatible hosted adapter for Compositional Generalisation v0.2 and Calibration & Uncertainty v0.2. It uses the shared executor and canonical report schema, preserves raw outputs in a local execution sidecar, records failures explicitly, and writes reports locally without telemetry. Hosted inference is opt-in and requires the contributor's own environment-provided API key; provider charges may apply. See the [CLI guide](./cli/README.md) for commands and security notes.
+
+
+## Compositional generalisation v0.3
+
+The current [v0.3 prototype](./compositional-v0.3/) generates two task groups from a reproducible seed: short sequences with 4–5 primitive operations and long sequences with 6–8. It rejects any task containing an adjacent inverse turn pair (left immediately followed by right, or vice versa), which removes a simple local cancellation shortcut present in some v0.2 tasks. Each group is scored separately as well as overall, so a single aggregate cannot hide a short/long performance gap.
+
+The generator still uses a narrow movement-and-rotation grammar. Its `held_out_composition` label refers to generated operation combinations; it does not claim a published training corpus or independently validated generalisation split. The old [v0.2 suite](./compositional-v0.2/) remains available for historical report compatibility.
+
+Run v0.3 tests with:
+
+```sh
+node --test benchmarks/compositional-v0.3/generator.test.js
+node --test benchmarks/compositional-v0.3/runner-integration.test.js
+```
