@@ -95,8 +95,10 @@ async function score(){
    return window.BenchmarkScoring.scoreAnswers([task],[{task_id:task.id,answer}]).outcomes[0];
   },
   summarize:({outcomes})=>{
-   const correct=outcomes.filter(outcome=>outcome.correct===true).length;
-   const percentage=Math.round((correct/outcomes.length)*100);
+   const completed=outcomes.filter(outcome=>outcome.status!=="error");
+   if(completed.length===0)throw new Error("No tasks completed successfully; no accuracy score can be calculated.");
+   const correct=completed.filter(outcome=>outcome.correct===true).length;
+   const percentage=Math.round((correct/completed.length)*100);
    const metric={id:"exact_match_accuracy",label:"Exact-match accuracy",value:percentage,direction:"higher_is_better",unit:"%"};
    return {results:{primary_metric:metric,metrics:[metric]}};
   },
@@ -104,7 +106,8 @@ async function score(){
    "Five fixed tasks only; not a validated benchmark.",
    mode==="ollama"?"Local inference depends on the installed Ollama model and local runtime configuration.":"Answers are entered by a human operator after running a model; no model API is connected.",
    "Exact-match scoring does not evaluate explanation quality or the reasoning process.",
-   "Performance on this suite does not establish general intelligence."
+   "Performance on this suite does not establish general intelligence.",
+   "Execution failures are reported separately and excluded from the exact-match accuracy denominator."
   ]
  });
  latestReport=result.report;
