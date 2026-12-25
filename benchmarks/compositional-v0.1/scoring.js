@@ -45,7 +45,20 @@
     }
 
     function execute(sequence) {
-      const instructions = sequence.split(";").map(part => part.trim()).filter(Boolean);
+      const instructions = [];
+      let depth = 0;
+      let start = 0;
+      for (let i = 0; i < sequence.length; i++) {
+        if (sequence[i] === "[") depth++;
+        else if (sequence[i] === "]") depth--;
+        else if (sequence[i] === ";" && depth === 0) {
+          instructions.push(sequence.slice(start, i).trim());
+          start = i + 1;
+        }
+      }
+      instructions.push(sequence.slice(start).trim());
+      if (depth !== 0) throw new Error("Unbalanced repeat brackets.");
+      for (const instruction of instructions.filter(Boolean)) {
       for (const instruction of instructions) {
         const repeat = instruction.match(/^repeat\s+\[(.+)\]\s+twice$/i);
         if (repeat) {
