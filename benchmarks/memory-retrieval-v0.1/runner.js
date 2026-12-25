@@ -20,14 +20,20 @@
     if(!suite)return;
     const answers=Array.from(document.querySelectorAll("[data-question]")).map(el=>({question_id:el.dataset.question,answer:el.value}));
     const result=MemoryRetrieval.scoreAnswers(suite.tasks,answers);
-    lastReport={
-      benchmark_id:suite.benchmark_id,version:suite.version,seed:suite.seed,
+    const evaluatedAt=new Date().toISOString();
+    const model={
       provider:prompt("Provider / organization (optional):")||"unspecified",
-      model:prompt("Model identifier / version (optional):")||"unspecified",
-      temperature:null,tool_access:"not_used",created_at:new Date().toISOString(),
-      protocol:suite.protocol,task_count:suite.task_count,correct:result.correct,total:result.total,score:result.score,
-      outcomes:result.outcomes,limitations:suite.limitations
+      model_version:prompt("Model identifier / version (optional):")||"unspecified",
+      temperature:null,tool_access:"not_used"
     };
+    lastReport=BenchmarkReportSchema.createReport({
+      benchmark:{id:suite.benchmark_id,version:suite.version,capability:"memory_retrieval"},
+      run:{id:"memory-"+suite.seed+"-"+Date.now(),seed:suite.seed,evaluated_at:evaluatedAt,protocol:suite.protocol},
+      model,
+      results:{primary_metric:{id:"exact_match_accuracy",label:"Exact-match accuracy",value:result.score,direction:"higher_is_better",unit:"fraction"},metrics:[{id:"exact_match_accuracy",label:"Exact-match accuracy",value:result.score,direction:"higher_is_better",unit:"fraction"}]},
+      outcomes:result.outcomes.map(o=>({task_id:o.question_id,episode_id:o.task_id,correct:o.correct,submitted:o.submitted_answer,expected:o.expected_answer})),
+      limitations:suite.limitations
+    });
     $("scoreTitle").textContent=`${result.correct} / ${result.total} correct · ${(result.score*100).toFixed(1)}%`;
     $("outcomes").innerHTML=result.outcomes.map(o=>`<p>${o.correct?"✓":"✗"} ${esc(o.question_id)} — expected: ${esc(o.expected_answer)}; submitted: ${esc(o.submitted_answer??"No answer")}</p>`).join("");
     hide("recall");show("results");$("stage").textContent="Evaluation scored. Export the JSON report to compare repeated runs.";
