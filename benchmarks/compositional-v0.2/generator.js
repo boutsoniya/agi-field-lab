@@ -63,9 +63,9 @@
         id: `CG-002-${String(tasks.length + 1).padStart(3, "0")}`,
         split: "generated_evaluation",
         start,
-        operations: operations.join("; "),
-        expected: scoring.simulateTask({ start, operations })
+        operations: operations.join("; ")
       };
+      task.expected = scoring.simulateTask(task);
       tasks.push(task);
     }
 
