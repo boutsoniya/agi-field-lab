@@ -40,7 +40,17 @@ Each task should eventually be represented by a versioned record containing:
 - scorer: deterministic scorer or explicitly described evaluator.
 - metadata: provenance, licence, difficulty rationale and known limitations.
 
-The exact schema will be finalised before the first public benchmark release.
+The first prototype is available at [`compositional-v0.1/`](./compositional-v0.1/). Its machine-readable task suite is `task-suite.json`; the browser interface and Node-compatible scorer share the same scoring contract. This prototype is intentionally small and is not a stable benchmark release.
+
+## Local validation
+
+From the repository root, run the scorer tests with Node.js 22 or later:
+
+```sh
+node --test benchmarks/compositional-v0.1/scoring.test.js
+```
+
+The tests cover the reference answers, incomplete submissions, invalid values, duplicate task identifiers and malformed expected directions. The browser runner uses the same pure scoring module as the tests.
 
 ## Result reporting
 
