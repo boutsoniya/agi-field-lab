@@ -80,15 +80,13 @@
         }
         const outcome = { ...evaluated, task_id: task.id };
         outcomes.push(outcome);
-        const record = {
+        executionRecords.push({
           task_id: task.id,
           status: "completed",
           output: result.output,
           adapter_metadata: result.metadata,
           duration_ms: Math.max(0, now().getTime() - taskStartedAt.getTime())
-        };
-        executionRecords.push(record);
-        if (typeof onTaskComplete === "function") await onTaskComplete({ task, outcome, record, completed: outcomes.length, total: tasks.length });
+        });
       } catch (error) {
         const failure = {
           task_id: task.id,
@@ -102,8 +100,16 @@
           error: failure.error,
           duration_ms: Math.max(0, now().getTime() - taskStartedAt.getTime())
         });
-        if (typeof onTaskComplete === "function") await onTaskComplete({ task, outcome: failure, record: executionRecords[executionRecords.length - 1], completed: outcomes.length, total: tasks.length });
         if (stopOnError) throw error;
+      }
+      if (typeof onTaskComplete === "function") {
+        await onTaskComplete({
+          task,
+          outcome: outcomes[outcomes.length - 1],
+          record: executionRecords[executionRecords.length - 1],
+          completed: outcomes.length,
+          total: tasks.length
+        });
       }
     }
 
