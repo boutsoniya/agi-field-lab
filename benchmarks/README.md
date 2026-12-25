@@ -42,6 +42,18 @@ Each task should eventually be represented by a versioned record containing:
 
 The first prototype is available at [`compositional-v0.1/`](./compositional-v0.1/). Its machine-readable task suite is `task-suite.json`; the browser interface and Node-compatible scorer share the same scoring contract. This prototype is intentionally small and is not a stable benchmark release.
 
+## Multi-step constraint reasoning v0.1
+
+The [browser prototype](./multi-step-reasoning-v0.1/) generates reproducible five-item ordering puzzles from a seed. Each puzzle publishes a set of pairwise precedence constraints and asks for the unique order satisfying all of them. The reference generator enumerates all 5! possible orders and only accepts a puzzle when exactly one solution remains. The scorer requires an exact ordering and exports reports compatible with the Comparison Lab.
+
+This is a synthetic, narrow task family, not a validated general reasoning benchmark. It measures exact constraint satisfaction on five-item precedence puzzles; it does not inspect a model's reasoning process. It should not be described as a broad measure of reasoning or AGI.
+
+Run its tests with:
+
+```sh
+node --test benchmarks/multi-step-reasoning-v0.1/generator.test.js
+```
+
 ## Seeded compositional task generator v0.2
 
 The [v0.2 browser prototype](./compositional-v0.2/) generates 5–100 deterministic tasks from an unsigned 32-bit seed. The generator builds each task record before passing it to the reference simulator, and its automated tests verify reproducibility and answer-key consistency. Each task composes two movement operations and two rotation operations in a seeded order, with a generated starting state. The generator uses a deterministic reference simulator to calculate answer keys. The same seed and task count reproduce the same suite.
