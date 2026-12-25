@@ -26,11 +26,57 @@
       if (typeof task.id !== "string" || !task.id.trim()) errors.push(`${prefix}.id is required.`);
       else if (ids.has(task.id)) errors.push(`${prefix}.id must be unique.`);
       else ids.add(task.id);
+      if (!task.start || !Number.isInteger(task.start.x) || !Number.isInteger(task.start.y) || !DIRECTIONS.includes(task.start.d)) errors.push(`${prefix}.start must contain integer x/y and a valid direction.`);
+      if (typeof task.operations !== "string" || !task.operations.trim()) errors.push(`${prefix}.operations is required.`);
       if (!task.expected || !Number.isInteger(task.expected.x) || !Number.isInteger(task.expected.y) || !DIRECTIONS.includes(task.expected.d)) {
         errors.push(`${prefix}.expected must contain integer x/y and a valid direction.`);
       }
     }
     return errors;
+  }
+
+  function simulateTask(task) {
+    if (!task || !task.start || typeof (task.operations || task.ops) !== "string") {
+      throw new TypeError("task must include a start state and operations string.");
+    }
+    let state = { x: task.start.x, y: task.start.y, d: task.start.d };
+    if (!Number.isInteger(state.x) || !Number.isInteger(state.y) || !DIRECTIONS.includes(state.d)) {
+      throw new TypeError("task start state is invalid.");
+    }
+
+    function execute(sequence) {
+      const instructions = sequence.split(";").map(part => part.trim()).filter(Boolean);
+      for (const instruction of instructions) {
+        const repeat = instruction.match(/^repeat\\s+\\[(.+)\\]\\s+twice$/i);
+        if (repeat) {
+          execute(repeat[1]);
+          execute(repeat[1]);
+          continue;
+        }
+        const turn = instruction.match(/^turn\\s+(left|right)(?:\\s+twice)?$/i);
+        if (turn) {
+          const turns = /twice$/i.test(instruction) ? 2 : 1;
+          for (let i = 0; i < turns; i++) {
+            const index = DIRECTIONS.indexOf(state.d);
+            state.d = DIRECTIONS[(index + (turn[1].toLowerCase() === "right" ? 1 : 3)) % 4];
+          }
+          continue;
+        }
+        const move = instruction.match(/^move\\s+forward\\s+(once|twice|three times)$/i);
+        if (move) {
+          const count = move[1] === "once" ? 1 : move[1] === "twice" ? 2 : 3;
+          const vectors = { N: [0, 1], E: [1, 0], S: [0, -1], W: [-1, 0] };
+          const [dx, dy] = vectors[state.d];
+          state.x += dx * count;
+          state.y += dy * count;
+          continue;
+        }
+        throw new Error(`Unsupported instruction: ${instruction}`);
+      }
+    }
+
+    execute(task.operations || task.ops);
+    return state;
   }
 
   function scoreAnswers(tasks, answers) {
@@ -75,5 +121,5 @@
     };
   }
 
-  return { DIRECTIONS, validateTaskSuite, scoreAnswers };
+  return { DIRECTIONS, validateTaskSuite, simulateTask, scoreAnswers };
 });
