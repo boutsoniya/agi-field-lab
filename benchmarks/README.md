@@ -171,3 +171,8 @@ All five browser benchmark runners now use the provider-neutral execution engine
 The browser interaction remains human-operated: users run a model separately and enter its responses or forecasts. The shared engine handles ordered task execution, explicit adapter errors, run metadata and canonical report creation. Benchmark-specific evaluators remain responsible for scoring. Calibration retains its Brier, log-loss, ECE and threshold-accuracy metrics as separate quantities; memory retrieval retains one outcome per question.
 
 Each migration has an integration test in the repository quality workflow. These tests verify structural integration and scoring contracts using deterministic fixtures; they are not empirical model evaluations or evidence of AGI.
+
+
+### Local model pilot
+
+Compositional Generalisation v0.1 now offers two execution modes: manual response entry (the default) and direct local inference through Ollama. The Ollama path uses the shared adapter contract and executor; the benchmark prompt includes the published movement rules and task, while the reference state is withheld from the model prompt. This is the first end-to-end browser integration of local inference. Other runners remain manual-first until their task-specific prompt contracts are implemented and tested.
