@@ -21,6 +21,11 @@
         !Number.isFinite(primary.value) || !DIRECTIONS.includes(primary.direction) ||
         typeof primary.unit !== "string") errors.push("results.primary_metric is invalid.");
     if (!Array.isArray(report.results && report.results.metrics)) errors.push("results.metrics must be an array.");
+    else report.results.metrics.forEach((metric,index)=>{
+      if(!metric||typeof metric.id!=="string"||!metric.id||typeof metric.label!=="string"||!metric.label||
+        !Number.isFinite(metric.value)||!DIRECTIONS.includes(metric.direction)||typeof metric.unit!=="string")
+        errors.push(`results.metrics[${index}] is invalid.`);
+    });
     if (!Array.isArray(report.outcomes) || report.outcomes.length === 0) errors.push("outcomes must be a non-empty array.");
     else {
       const ids = new Set();
