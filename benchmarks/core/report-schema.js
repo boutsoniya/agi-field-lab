@@ -57,7 +57,7 @@
         metrics: report.results.metrics,
         outcomes: report.outcomes,
         evaluated_at: report.run.evaluated_at || null,
-        protocol: report.run.protocol || {},
+        protocol: { ...(report.run.protocol || {}), temperature: report.run.protocol?.temperature ?? report.model.temperature ?? null, tool_access: report.run.protocol?.tool_access ?? report.model.tool_access ?? null },
         limitations: report.limitations || []
       };
     }
