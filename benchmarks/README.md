@@ -84,7 +84,7 @@ All benchmark families should emit the versioned [shared report schema](./core/r
 
 The [Comparison Lab](./comparison/) reads both canonical v1.0.0 reports and legacy v0.x accuracy reports. Legacy reports are normalised as an accuracy metric so existing exports remain usable. Canonical reports may declare several metrics; the comparison tool groups each metric independently and never averages unlike metrics together. It only derives task accuracy when every observation explicitly contains a boolean correctness value.
 
-Memory and Calibration now export canonical reports. Memory question identifiers are unique at outcome level; episode identifiers are retained separately. Calibration preserves Brier score, log loss, ECE and threshold accuracy as distinct metrics with their own directions and units. Calibration observations are not relabelled as correct/incorrect task accuracy.
+All active browser benchmark runners now export canonical reports. Memory question identifiers are unique at outcome level; episode identifiers are retained separately. Calibration preserves Brier score, log loss, ECE and threshold accuracy as distinct metrics with their own directions and units. Calibration observations are not relabelled as correct/incorrect task accuracy. Existing compositional and multi-step task scores are represented as distinct exact-match accuracy metrics.
 
 Run shared contract tests with:
 
