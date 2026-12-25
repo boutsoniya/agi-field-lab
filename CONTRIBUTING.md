@@ -39,7 +39,11 @@ The current application is a static HTML/CSS/JavaScript project.
 1. Fork and clone the repository.
 2. Open index.html in a modern browser, or run a local static server.
 3. Make your change.
-4. Run node --check app.js (Node.js required).
+4. Run the JavaScript syntax checks and benchmark tests (Node.js 22 or later):
+   - `node --check app.js`
+   - `node --check benchmarks/compositional-v0.1/scoring.js`
+   - `node --check benchmarks/compositional-v0.1/runner.js`
+   - `node --test benchmarks/compositional-v0.1/scoring.test.js`
 5. Test affected interactions in a browser at desktop and mobile widths.
 6. Include screenshots for visual changes when useful.
 
