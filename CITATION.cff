@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use or adapt AGI Field Lab, please cite the repository."
+type: software
+title: "AGI Field Lab"
+authors:
+  - family-names: Rajpurohit
+    given-names: Soniya
+repository-code: "https://github.com/boutsoniya/AGI"
+license: MIT

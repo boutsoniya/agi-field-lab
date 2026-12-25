@@ -1,0 +1,39 @@
+name: Benchmark task proposal
+description: Propose a measurable, reproducible AI capability task.
+title: "[Benchmark proposal]: "
+labels: ["benchmark", "needs-review"]
+body:
+  - type: input
+    id: capability
+    attributes:
+      label: Capability being evaluated
+      placeholder: e.g. compositional generalisation
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: Task specification and examples
+      description: Explain inputs, expected outputs and representative cases.
+    validations:
+      required: true
+  - type: textarea
+    id: scoring
+    attributes:
+      label: Scoring rubric
+      description: Explain deterministic, human or model-assisted grading.
+    validations:
+      required: true
+  - type: textarea
+    id: provenance
+    attributes:
+      label: Data provenance and licence
+      description: Include source, licence, collection method and privacy considerations.
+    validations:
+      required: true
+  - type: textarea
+    id: limitations
+    attributes:
+      label: Known limitations and failure modes
+    validations:
+      required: true

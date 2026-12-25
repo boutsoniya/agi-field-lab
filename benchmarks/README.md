@@ -1,0 +1,65 @@
+# Benchmark Lab
+
+**Status: design and prototyping. No official leaderboard or validated model ranking is published yet.**
+
+The Benchmark Lab is intended to host transparent, reproducible tasks that probe specific capabilities associated with intelligent behaviour. Its purpose is not to produce a single definitive AGI score.
+
+## Evaluation principles
+
+- Define the capability and task before choosing a metric.
+- Keep task versions, scoring rubrics and test cases under version control.
+- Prefer deterministic, executable checks when possible.
+- Report raw outcomes and failure categories alongside aggregate metrics.
+- Disclose model identifier/version, prompt, decoding settings, tools, date and execution environment.
+- Separate model-generated grading from deterministic or human-reviewed grading.
+- Test for leakage, memorisation, prompt sensitivity and trivial shortcuts.
+- Publish limitations and negative results.
+
+## Initial benchmark tracks
+
+| Track | Capability under study | Example task family |
+|---|---|---|
+| Compositional generalisation | Combining familiar rules in unfamiliar combinations | Novel rule combinations |
+| Multi-step reasoning | Maintaining valid intermediate steps | Constraint and state-transition problems |
+| Memory and retrieval | Retaining and retrieving relevant information | Delayed recall with distractors |
+| Calibration | Knowing when an answer is uncertain | Confidence against correctness |
+| Causal reasoning | Distinguishing correlation from intervention | Counterfactual and intervention questions |
+| Planning and tool choice | Selecting actions under constraints | Small deterministic planning worlds |
+
+These are proposed tracks, not a claim that each task suite is implemented.
+
+## Proposed task contract
+
+Each task should eventually be represented by a versioned record containing:
+
+- id: stable task identifier.
+- version: immutable task version.
+- capability: primary capability label.
+- prompt or input: exact task input.
+- expected answer or rubric: reference answer or scoring contract.
+- scorer: deterministic scorer or explicitly described evaluator.
+- metadata: provenance, licence, difficulty rationale and known limitations.
+
+The exact schema will be finalised before the first public benchmark release.
+
+## Result reporting
+
+A result record should include benchmark and task-suite version; model/provider and exact model version where available; run date, environment and code revision; prompt and generation settings; tool access and external context; per-task outputs and scores; scorer type and human review; failures, exclusions and limitations.
+
+Do not compare runs when these conditions differ without clearly explaining the differences.
+
+## Release gates
+
+A benchmark track should not be called stable until it has:
+
+1. A written specification and documented intended construct.
+2. Tests for scorer correctness and edge cases.
+3. A documented dataset or generation procedure and licence.
+4. Baseline runs with complete metadata.
+5. Repeated-run analysis where stochasticity applies.
+6. A limitations and contamination discussion.
+7. Independent review or replication where feasible.
+
+## What a score does not mean
+
+A score on one task family measures performance under that task's conditions. It does not establish consciousness, human-level understanding, transfer to arbitrary domains, or the achievement of AGI.

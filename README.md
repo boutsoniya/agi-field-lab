@@ -1,102 +1,100 @@
-# 🧠 ONE IDEA / DAY
+# AGI Field Lab
 
-<div align="center">
+**An open, research-driven workspace for studying, experimenting with, and evaluating machine intelligence.**
 
-### AI · INTELLIGENCE · AGI
+AGI Field Lab is evolving from a daily AI research journal into a practical learning and experimentation platform. It connects clear explanations with hands-on experiments, reproducible evaluations, research references, and community contributions.
 
-**One interesting idea every day. Read it. Question it. Try it.**
+> Understand capabilities. Measure limitations. Build better experiments.
 
-</div>
+[Explore the interactive lab](./index.html) · [Roadmap](./ROADMAP.md) · [Benchmark development](./benchmarks/README.md) · [Contributing](./CONTRIBUTING.md)
 
-This repository is a public learning journal about **Artificial Intelligence, intelligence and AGI**.
+## What you can do here
 
-It is intentionally **not a fixed syllabus or roadmap**. Topics can jump wherever the most interesting question leads — reasoning, memory, agents, multimodal AI, world models, robotics, evaluation, learning, research breakthroughs, failures and new ideas.
+| Area | What it offers | Current state |
+|---|---|---|
+| Intelligence Atlas | Research notes on reasoning, memory, learning, generalisation, agents and multimodal intelligence | Daily journal and archive available; structured atlas evolving |
+| Interactive Learning | Explanations, prediction questions, quizzes and small experiments | Available in the web experience |
+| Research Explorer | Papers, datasets, benchmarks and implementations | Resource collection available; structured records evolving |
+| Benchmark Lab | Transparent tasks, scoring rubrics, baselines and reproducible evaluation | Design and implementation in progress; no validated leaderboard claimed |
+| Community Lab | Contributed tasks, experiment reports, corrections and research summaries | Contribution process open; review workflow evolving |
 
-## 🌐 Open the journal
+We distinguish implemented features from planned work. A roadmap item is not presented as a finished capability.
 
-**[→ Open ONE IDEA / DAY](./index.html)**
+## Start exploring
 
-Every daily drop contains:
+1. Open index.html in a modern browser, or use the hosted GitHub Pages site if enabled.
+2. Pick a daily research note from the archive.
+3. Make a prediction before reading the explanation.
+4. Try the experiment and inspect the failure modes.
+5. Follow the linked papers and resources.
 
-- 🧠 a concept explained without unnecessary jargon
-- ❓ a question to think about before reading
-- 🔬 a small experiment or activity
-- ⚠️ where the idea breaks
-- 💡 a takeaway
-- 📚 research and resources for going deeper
+No API key, paid model, account or backend service is required for the current static learning experience.
 
-## Why this exists
+## Research areas
 
-AI is moving too quickly to understand through headlines alone.
+- **Reasoning:** deduction, induction, abstraction, causal and mathematical reasoning.
+- **Learning and transfer:** generalisation, compositionality, continual and few-shot learning.
+- **Memory:** working, episodic, semantic and retrieval-based memory.
+- **Planning and agency:** goal decomposition, tool use, verification and long-horizon tasks.
+- **World models:** prediction, simulation, dynamics and grounded representations.
+- **Multimodal and embodied systems:** vision, language, spatial understanding, robotics and action.
+- **Evaluation and safety:** robustness, calibration, reliability, interpretability and failure analysis.
 
-Instead of trying to cover everything at once, this journal asks **one good question at a time**.
+## Benchmark Lab: principles before scores
 
-A day might be about:
+1. Define the capability and task before choosing a metric.
+2. Version prompts, datasets, scoring rules and evaluation code.
+3. Disclose model versions, settings, tool access and sampling conditions.
+4. Separate deterministic checks, human judgements and model-graded results.
+5. Report errors, uncertainty and limitations, not just aggregate scores.
+6. Document data provenance, licences, privacy and contamination risks.
 
-> Can AI actually reason?
+See the [benchmark development guide](./benchmarks/README.md). Early tasks are prototypes until independently reviewed and tested.
 
-or:
+## Project structure
 
-> What does it mean for an AI to remember?
+- index.html — interactive learning experience
+- app.js and styles.css — application logic and presentation
+- days/ — preserved daily research entries
+- assets/ — static media
+- benchmarks/ — benchmark design and evaluation work
+- docs/ — architecture and contributor documentation
+- .github/ — CI and contribution templates
+- ROADMAP.md — long-term learning roadmap
+- RESOURCES.md — curated research and developer resources
 
-or:
+## Contributing
 
-> Can a world model help an agent plan?
+Contributions are welcome: benchmark proposals, experiment implementations, research summaries, corrections, visualisations, documentation and accessibility improvements.
 
-or:
+Read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening a pull request. For substantial changes, open an issue first.
 
-> What would count as evidence for AGI?
+## Development and quality
 
-The next question is allowed to be completely different.
+The project is browser-first and static at this stage. It avoids mandatory paid APIs and hosted infrastructure. GitHub Actions performs lightweight JavaScript syntax validation; broader automated tests will be added as the application is modularised.
 
-## 🔬 Research, not just explanations
+## Roadmap
 
-The journal connects ideas to papers, benchmarks, research labs, open-source implementations and developer resources.
+- [x] Publish a growing daily AI/AGI research journal.
+- [x] Build an interactive static learning experience with archive and quizzes.
+- [x] Preserve research references and a local browser-based notebook.
+- [ ] Organise notes into a navigable Intelligence Atlas.
+- [ ] Define benchmark task schemas and scoring contracts.
+- [ ] Implement a transparent benchmark suite with deterministic tests.
+- [ ] Add reproducible baselines and machine-readable result exports.
+- [ ] Expand automated tests, documentation and contributor workflows.
+- [ ] Introduce reviewed community-submitted tasks and experiment reports.
 
-Some starting points:
+Track the detailed plan in [ROADMAP.md](./ROADMAP.md).
 
-- [Stanford AI Index 2026](https://hai.stanford.edu/ai-index/2026-ai-index-report)
-- [Survey of Reasoning with Foundation Models](https://doi.org/10.1145/3729218)
-- [WorldTest — ICML 2026](https://proceedings.mlr.press/v306/warrier26a.html)
-- [World Models for Physical AI](https://link.springer.com/article/10.1007/s44163-026-02122-1)
-- [Hugging Face](https://huggingface.co/)
-- [arXiv — AI](https://arxiv.org/list/cs.AI/recent)
-- [Papers with Code](https://paperswithcode.com/)
-- [LLMs from Scratch](https://github.com/rasbt/LLMs-from-scratch)
-- [nanoGPT](https://github.com/karpathy/nanoGPT)
-- [Model Context Protocol](https://modelcontextprotocol.io/)
-- [Anthropic Research](https://www.anthropic.com/research)
-- [Google DeepMind Research](https://deepmind.google/research/)
-- [Avik Jain — 100 Days of ML Code](https://github.com/Avik-Jain/100-Days-Of-ML-Code)
+## Scientific scope
 
-## 📝 Personal notebook
+AGI is an open research question. This project does not claim to have achieved, measured or solved artificial general intelligence. Its goal is to help people investigate capabilities and limitations using clear explanations and careful experiments.
 
-The journal also has a lightweight local notebook so you can save your own:
+## Licence
 
-- observations
-- disagreements
-- questions
-- experiment results
-- ideas worth investigating
-
-No account is required; notes are stored locally in the browser.
-
-## The principle
-
-This isn't about pretending we have solved AGI.
-
-It is about becoming better at understanding **what intelligence might require, what today's systems can actually do, and where they still fail.**
-
-**One idea. One experiment. One better question.**
+Released under the [MIT License](./LICENSE), except where individual assets or referenced materials state otherwise. Third-party resources remain subject to their own terms.
 
 ---
 
-<div align="center">
-
-### AI · INTELLIGENCE · AGI
-
-**Come back tomorrow for another question.**
-
-**soniyarajpurohit19@gmail.com**
-
-</div>
+**Built in the open. Improved through evidence, experiments and community review.**
