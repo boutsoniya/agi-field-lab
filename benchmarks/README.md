@@ -80,7 +80,7 @@ node --test benchmarks/comparison/comparison.test.js
 
 ## Shared report contract v1.0.0
 
-All benchmark families should emit the versioned [shared report schema](./core/report-schema.js). It standardises benchmark identity, run identity and seed, model metadata, protocol metadata, metric definitions, task-level outcomes and limitations. Each metric declares a stable ID, human-readable label, numeric value, direction (`higher_is_better` or `lower_is_better`) and unit.
+All benchmark families should follow the [shared benchmark core guide](./core/README.md) and emit the versioned [shared report schema](./core/report-schema.js). It standardises benchmark identity, run identity and seed, model metadata, protocol metadata, metric definitions, task-level outcomes and limitations. Each metric declares a stable ID, human-readable label, numeric value, direction (`higher_is_better` or `lower_is_better`) and unit.
 
 The [Comparison Lab](./comparison/) reads both canonical v1.0.0 reports and legacy v0.x accuracy reports. Legacy reports are normalised as an accuracy metric so existing exports remain usable. Canonical reports may declare several metrics; the comparison tool groups each metric independently and never averages unlike metrics together. It only derives task accuracy when every observation explicitly contains a boolean correctness value.
 
