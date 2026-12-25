@@ -117,3 +117,56 @@ const normalized = schema.normalizeReport(report);
 ## Research integrity
 
 A valid JSON report is not automatically a valid experiment. The schema checks structure, not construct validity, task quality, prompt fidelity, model identity or protocol compliance. Those must be documented and reviewed by each benchmark series.
+
+
+## Provider-neutral execution engine
+
+The shared execution layer separates task definitions, model execution and scoring:
+
+- `adapter-contract.js` validates the small adapter interface.
+- `executor.js` runs a versioned task list sequentially and emits the canonical report schema.
+- `manual-adapter.js` makes human-entered outputs a first-class execution mode.
+- `executor.test.js` covers ordering, duplicate IDs, adapter errors, fail-fast behaviour and manual execution.
+
+An adapter has a stable `id` and a `run({ task, model, settings, signal })` method. It returns `{ output, metadata }`. No provider SDK, network request or API key is required by the core.
+
+A benchmark supplies an evaluator and a summary function:
+
+```js
+const { runExperiment } = require("./executor.js");
+
+const result = await runExperiment({
+  benchmark: { id: "AGI-FL-EXAMPLE-001", version: "0.1.0" },
+  tasks,
+  adapter,
+  model: { provider: "local", model_version: "model-tag" },
+  settings: { temperature: 0 },
+  seed: 42,
+  protocol: { prompt_version: "prompt-v1" },
+  evaluate: ({ task, output }) => scoreOneTask(task, output),
+  summarize: ({ outcomes }) => summarizeOutcomes(outcomes)
+});
+
+// Preserve both artifacts: the canonical report and execution-level raw records.
+console.log(result.report, result.execution);
+```
+
+The evaluator returns one outcome object per task. The summary function returns a `results` object containing `primary_metric` and `metrics`, matching report schema v1.0.0. Tasks run sequentially in their declared order. Adapter failures become explicit error outcomes; there are no implicit retries. Set `stopOnError: true` for fail-fast execution. An optional AbortSignal can stop work between tasks.
+
+### Manual adapter
+
+```js
+const { createManualAdapter } = require("./manual-adapter.js");
+const adapter = createManualAdapter(async ({ task }) => {
+  return await collectHumanResponse(task.prompt);
+});
+```
+
+### Privacy and adapter safety
+
+- The core performs no telemetry and uploads no prompts, outputs or reports.
+- Adapters should not log secrets or send task content to a remote service without the operator's explicit choice.
+- Keep credentials outside source control; never place API keys in benchmark task files, reports or committed examples.
+- Record provider/model identity and execution settings where known. Mark unavailable metadata as unknown rather than guessing.
+- Raw outputs are returned in the execution artifact; treat them as potentially sensitive and store/share them deliberately.
+- A successful run means the protocol executed and produced a structurally valid report. It does not validate the benchmark's scientific construct or establish general intelligence.
