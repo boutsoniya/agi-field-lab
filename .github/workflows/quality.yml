@@ -20,7 +20,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Validate application JavaScript
+      - name: Validate JavaScript syntax
         run: |
-            node --check app.js
-            node --check benchmarks/compositional-v0.1/runner.js
+          node --check app.js
+          node --check benchmarks/compositional-v0.1/scoring.js
+          node --check benchmarks/compositional-v0.1/runner.js
+      - name: Run benchmark unit tests
+        run: node --test benchmarks/compositional-v0.1/scoring.test.js
