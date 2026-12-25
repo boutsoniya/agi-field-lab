@@ -20,7 +20,7 @@ node benchmarks/cli/run.js --benchmark compositional-v0.2 --adapter ollama --mod
 Calibration uses at least 100 events:
 
 ```sh
-node benchmarks/cli/run.js --benchmark compositional-v0.3 --adapter ollama --model qwen2.5:3b --seed 123 --count 20\nnode benchmarks/cli/run.js --benchmark calibration-v0.2 --adapter ollama --model qwen2.5:3b --seed 123 --count 200
+node benchmarks/cli/run.js --benchmark calibration-v0.2 --adapter ollama --model qwen2.5:3b --seed 123 --count 200
 ```
 
 ## Optional hosted inference
@@ -43,12 +43,9 @@ The default hosted base URL is `https://api.openai.com/v1`. Set `OPENAI_BASE_URL
 
 ## Output and reproducibility
 
-Each run writes two local files:
+A fully scoreable run writes a canonical JSON report and an execution sidecar. An incomplete run writes only the execution sidecar, preserving raw outputs and per-task errors without publishing a partial score.
 
-- A canonical JSON report that can be imported into the Comparison Lab.
-- An execution sidecar containing per-task raw outputs, adapter metadata and durations.
-
-By default, both are written under `reports/`. The seed, benchmark version, model identifier, prompt version, temperature, adapter and protocol are recorded. Execution is sequential and there are no hidden retries. Malformed model responses are retained as incorrect outcomes in exact-match accuracy denominators, with raw replies preserved. Transport/provider failures are recorded separately and make the run incomplete; no canonical score report is written. Calibration runs also produce no score if any forecast response is malformed or an infrastructure failure occurs.
+By default, files are written under `reports/`. The seed, benchmark version, model identifier, prompt version, temperature, adapter and protocol are recorded. Execution is sequential and there are no hidden retries. Malformed model responses are retained as incorrect outcomes in exact-match accuracy denominators, with raw replies preserved. Transport/provider failures are recorded separately and make the run incomplete; no canonical score report is written. Calibration runs also produce no score if any forecast response is malformed or an infrastructure failure occurs.
 
 The CLI makes no telemetry requests. It does not upload reports. The Ollama adapter only accepts loopback endpoints; the hosted adapter is opt-in and requires an environment-provided API key.
 
