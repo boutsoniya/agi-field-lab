@@ -42,6 +42,18 @@ Each task should eventually be represented by a versioned record containing:
 
 The first prototype is available at [`compositional-v0.1/`](./compositional-v0.1/). Its machine-readable task suite is `task-suite.json`; the browser interface and Node-compatible scorer share the same scoring contract. This prototype is intentionally small and is not a stable benchmark release.
 
+## Seeded compositional task generator v0.2
+
+The [v0.2 browser prototype](./compositional-v0.2/) generates 5–100 deterministic tasks from an unsigned 32-bit seed. Each task composes two movement operations and two rotation operations in a seeded order, with a generated starting state. The generator uses a deterministic reference simulator to calculate answer keys. The same seed and task count reproduce the same suite.
+
+This version improves task variation and reproducibility, but it is not yet a validated distribution-shift benchmark. It has no separate training split, uses a narrow grammar, and seed variation is not a calibrated difficulty scale. Record the seed, benchmark version, model version, prompt and decoding/tool settings with every run.
+
+Run generator tests with:
+
+```sh
+node --test benchmarks/compositional-v0.2/generator.test.js
+```
+
 ## Comparing repeated runs
 
 The browser-based [Comparison Lab](./comparison/) imports one or more JSON reports exported by the prototype. It groups runs by benchmark version and model identity, then reports the mean, population standard deviation, minimum and maximum run score, and per-task accuracy. It can export the summary as JSON or CSV.
