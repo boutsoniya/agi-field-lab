@@ -9,10 +9,10 @@ This roadmap tracks two connected streams: the study of intelligence and the dev
 | Project foundation | Open-source identity, documentation, licence and contribution workflows | In progress |
 | Intelligence Atlas | Searchable map of research domains and learning paths | First version |
 | Interactive experiments | Browser-based experiments with transparent mechanics | Existing labs; expansion planned |
-| Benchmark specification | Versioned task format, scoring contracts and result metadata | Design |
-| Benchmark engine | Deterministic tasks, test suite, baseline runner and export | Planned |
+| Benchmark specification | Versioned task format, scoring contracts and result metadata | First prototype |
+| Benchmark engine | Deterministic tasks, test suite, baseline runner and export | Scorer and test suite implemented; baseline runner planned |
 | Model adapters | Optional connectors for local and hosted models | Planned |
-| Community research | Reviewed tasks, replications and releases | Planned |
+| Community research | Reviewed tasks, replications and releases | Proposal template available; review workflow planned |
 
 ## Research programme: 100-day foundation
 
