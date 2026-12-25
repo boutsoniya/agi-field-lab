@@ -26,6 +26,9 @@ jobs:
           node --check benchmarks/compositional-v0.1/scoring.js
           node --check benchmarks/compositional-v0.1/runner.js
           node --check benchmarks/core/report-schema.js
+          node --check benchmarks/core/adapter-contract.js
+          node --check benchmarks/core/executor.js
+          node --check benchmarks/core/manual-adapter.js
           node --check benchmarks/comparison/comparison.js
           node --check benchmarks/comparison/app.js
           node --check benchmarks/compositional-v0.2/generator.js
@@ -40,6 +43,7 @@ jobs:
         run: |
           node --test benchmarks/compositional-v0.1/scoring.test.js
           node --test benchmarks/core/report-schema.test.js
+          node --test benchmarks/core/executor.test.js
           node --test benchmarks/comparison/comparison.test.js
           node --test benchmarks/compositional-v0.2/generator.test.js
           node --test benchmarks/multi-step-reasoning-v0.1/generator.test.js
