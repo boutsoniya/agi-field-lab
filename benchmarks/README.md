@@ -68,13 +68,28 @@ node --test benchmarks/compositional-v0.2/generator.test.js
 
 ## Comparing repeated runs
 
-The browser-based [Comparison Lab](./comparison/) imports one or more JSON reports exported by the prototype. It groups runs by benchmark version and model identity, then reports the mean, population standard deviation, minimum and maximum run score, and per-task accuracy. It can export the summary as JSON or CSV.
+The browser-based [Comparison Lab](./comparison/) imports canonical v1.0.0 reports and legacy accuracy reports. It groups repeated runs by benchmark, model, metric identity, direction and unit, then reports the mean, population standard deviation, range and protocol consistency. Task accuracy is shown only when the report contains explicit boolean correctness outcomes. It can export the summary as JSON or CSV.
 
 All analysis runs locally in the browser; files are not uploaded. Reports with different temperature or tool-access settings are flagged as mixed-protocol groups. The summary is descriptive, not a leaderboard or a statistically powered model ranking. Use matched settings and report the number of runs.
 
 Run its tests with:
 
 ```sh
+node --test benchmarks/comparison/comparison.test.js
+```
+
+## Shared report contract v1.0.0
+
+All benchmark families should emit the versioned [shared report schema](./core/report-schema.js). It standardises benchmark identity, run identity and seed, model metadata, protocol metadata, metric definitions, task-level outcomes and limitations. Each metric declares a stable ID, human-readable label, numeric value, direction (`higher_is_better` or `lower_is_better`) and unit.
+
+The [Comparison Lab](./comparison/) reads both canonical v1.0.0 reports and legacy v0.x accuracy reports. Legacy reports are normalised as an accuracy metric so existing exports remain usable. Canonical reports may declare several metrics; the comparison tool groups each metric independently and never averages unlike metrics together. It only derives task accuracy when every observation explicitly contains a boolean correctness value.
+
+Memory and Calibration now export canonical reports. Memory question identifiers are unique at outcome level; episode identifiers are retained separately. Calibration preserves Brier score, log loss, ECE and threshold accuracy as distinct metrics with their own directions and units. Calibration observations are not relabelled as correct/incorrect task accuracy.
+
+Run shared contract tests with:
+
+```sh
+node --test benchmarks/core/report-schema.test.js
 node --test benchmarks/comparison/comparison.test.js
 ```
 
