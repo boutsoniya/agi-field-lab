@@ -180,3 +180,8 @@ Each migration has an integration test in the repository quality workflow. These
 ### Local model pilot
 
 Compositional Generalisation v0.1 now offers two execution modes: manual response entry (the default) and direct local inference through Ollama. The Ollama path uses the shared adapter contract and executor; the benchmark prompt includes the published movement rules and task, while the reference state is withheld from the model prompt. This is the first end-to-end browser integration of local inference. Other runners remain manual-first until their task-specific prompt contracts are implemented and tested.
+
+
+## Command-line execution
+
+A [Node.js CLI runner](./cli/) supports local Ollama inference and an optional OpenAI-compatible hosted adapter for Compositional Generalisation v0.2 and Calibration & Uncertainty v0.2. It uses the shared executor and canonical report schema, preserves raw outputs in a local execution sidecar, records failures explicitly, and writes reports locally without telemetry. Hosted inference is opt-in and requires the contributor's own environment-provided API key; provider charges may apply. See the [CLI guide](./cli/README.md) for commands and security notes.
