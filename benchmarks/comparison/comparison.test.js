@@ -72,3 +72,45 @@ test("exports CSV with quoted values when required", () => {
   const csv = toCSV(result);
   assert.ok(csv.includes('"Lab, ""North"""'));
 });
+
+
+test("accepts canonical metric-aware reports and keeps lower-is-better semantics", () => {
+  const canonical = {
+    schema_version: "1.0.0",
+    benchmark: { id: "AGI-FL-CAL-001", version: "0.1.0", capability: "probabilistic_calibration" },
+    run: { id: "cal-1", seed: 7, evaluated_at: "2026-12-25T10:00:00Z", protocol: { bin_count: 5 } },
+    model: { provider: "Lab", model_version: "M2", temperature: 0, tool_access: "none" },
+    results: { primary_metric: { id: "brier_score", label: "Brier score", value: 0.2, direction: "lower_is_better", unit: "score" },
+      metrics: [
+        { id: "brier_score", label: "Brier score", value: 0.2, direction: "lower_is_better", unit: "score" },
+        { id: "threshold_accuracy", label: "Threshold accuracy", value: 0.75, direction: "higher_is_better", unit: "fraction" }
+      ] },
+    outcomes: [{ task_id: "Q1", probability: 0.8, outcome: 1 }, { task_id: "Q2", probability: 0.2, outcome: 0 }],
+    limitations: []
+  };
+  assert.deepEqual(validateReport(canonical), []);
+  const result = summarizeReports([canonical]);
+  assert.equal(result.accepted_reports, 1);
+  assert.equal(result.summaries.length, 2);
+  const brier = result.summaries.find(item => item.metric_id === "brier_score");
+  assert.equal(brier.metric_direction, "lower_is_better");
+  assert.equal(brier.mean_value, 0.2);
+  assert.equal(brier.has_task_accuracy, false);
+});
+
+test("keeps different metric families separate", () => {
+  const canonical = {
+    schema_version: "1.0.0",
+    benchmark: { id: "AGI-FL-CAL-001", version: "0.1.0" },
+    run: { id: "cal-2", protocol: {} },
+    model: { provider: "Lab", model_version: "M2" },
+    results: { primary_metric: { id: "brier_score", label: "Brier score", value: 0.2, direction: "lower_is_better", unit: "score" },
+      metrics: [
+        { id: "brier_score", label: "Brier score", value: 0.2, direction: "lower_is_better", unit: "score" },
+        { id: "log_loss", label: "Log loss", value: 0.3, direction: "lower_is_better", unit: "nats" }
+      ] },
+    outcomes: [{ task_id: "Q1", probability: 0.8, outcome: 1 }]
+  };
+  const result = summarizeReports([canonical]);
+  assert.notEqual(result.summaries[0].metric_id, result.summaries[1].metric_id);
+});
