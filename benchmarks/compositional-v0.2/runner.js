@@ -47,35 +47,41 @@ function collectAnswers() {
   });
 }
 
-function score() {
+async function score() {
   if (!currentSuite) return;
-  const result = window.BenchmarkScoring.scoreAnswers(currentSuite.tasks, collectAnswers());
+  const answerById = new Map(collectAnswers().map(item => [item.task_id, item.answer]));
+  const adapter = window.BenchmarkManualAdapter.createManualAdapter(async ({ task }) => answerById.get(task.id) || {});
   const model = {
-    provider: document.querySelector("#provider").value.trim() || null,
-    model_version: document.querySelector("#model").value.trim() || null,
+    provider: document.querySelector("#provider").value.trim() || "manual",
+    model_version: document.querySelector("#model").value.trim() || "human-operated",
     temperature: document.querySelector("#temperature").value.trim() || null,
     tool_access: document.querySelector("#tools").value.trim() || null
   };
-  latestReport = window.BenchmarkReportSchema.createReport({
+  const result = await window.BenchmarkExecutor.runExperiment({
     benchmark: { id: currentSuite.benchmark_id, version: currentSuite.version, capability: "compositional_generalisation" },
-    run: { id: "cg002-" + currentSuite.seed + "-" + Date.now(), seed: currentSuite.seed, evaluated_at: new Date().toISOString(),
-      protocol: { task_count: currentSuite.task_count, generation: currentSuite.generation, description: "Seeded task generation; deterministic rules; human-entered model outputs; exact-match state scoring." } },
-    model,
-    results: { primary_metric: { id: "exact_match_accuracy", label: "Exact-match accuracy", value: result.percentage, direction: "higher_is_better", unit: "%" },
-      metrics: [{ id: "exact_match_accuracy", label: "Exact-match accuracy", value: result.percentage, direction: "higher_is_better", unit: "%" }] },
-    outcomes: result.outcomes,
+    tasks: currentSuite.tasks, adapter, model, seed: currentSuite.seed,
+    protocol: { task_count: currentSuite.task_count, generation: currentSuite.generation, description: "Seeded task generation; deterministic rules; human-entered model outputs; exact-match state scoring." },
+    evaluate: ({ task, output }) => window.BenchmarkScoring.scoreAnswers([task], [{ task_id: task.id, answer: output }]).outcomes[0],
+    summarize: ({ outcomes }) => {
+      const correct = outcomes.filter(item => item.correct === true).length;
+      const value = Math.round(correct / outcomes.length * 100);
+      const metric = { id: "exact_match_accuracy", label: "Exact-match accuracy", value, direction: "higher_is_better", unit: "%" };
+      return { results: { primary_metric: metric, metrics: [metric] } };
+    },
     limitations: currentSuite.limitations
   });
-  document.querySelector("#scoreValue").textContent = `${result.correct} / ${result.total} · ${result.percentage}%`;
-  document.querySelector("#summary").textContent =
-    `Benchmark v${currentSuite.version}; seed ${currentSuite.seed}; ${currentSuite.task_count} generated tasks. This is one run on one generated task set.`;
-  document.querySelector("#taskResults").innerHTML = result.outcomes.map(item =>
+  latestReport = result.report;
+  const outcomes = latestReport.outcomes;
+  const correct = outcomes.filter(item => item.correct === true).length;
+  const percentage = Math.round(correct / outcomes.length * 100);
+  document.querySelector("#scoreValue").textContent = `${correct} / ${outcomes.length} · ${percentage}%`;
+  document.querySelector("#summary").textContent = `Benchmark v${currentSuite.version}; seed ${currentSuite.seed}; ${currentSuite.task_count} generated tasks. This is one run on one generated task set.`;
+  document.querySelector("#taskResults").innerHTML = outcomes.map(item =>
     `<p class="feedback ${item.correct ? "correct" : "incorrect"}">${item.task_id}: ${item.correct ? "PASS" : "REVIEW"} · expected (${item.expected.x}, ${item.expected.y}, ${item.expected.d})</p>`
   ).join("");
   resultPanel.classList.add("show");
   resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
 }
-
 function reset() {
   taskRoot.querySelectorAll("input").forEach(input => { input.value = ""; });
   taskRoot.querySelectorAll("select").forEach(select => { select.value = ""; });
