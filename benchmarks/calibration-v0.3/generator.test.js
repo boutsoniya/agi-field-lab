@@ -34,6 +34,7 @@ test("browser and generated task instructions use the same 0-to-100 forecast sca
  assert.ok(suite.tasks.every(task=>!task.prompt.includes("Return a probability from 0 to 1")));
  const html=fs.readFileSync(require.resolve("./index.html"),"utf8");
  assert.match(html,/Enter a probability from 0 to 100/);
- assert.match(html,/Forecast \(0 to 100\)/);
- assert.match(html,/min="0" max="100"/);
+ const runner=fs.readFileSync(require.resolve("./runner.js"),"utf8");
+ assert.match(runner,/Forecast \\(0 to 100\\)/);
+ assert.match(runner,/min="0" max="100"/);
 });
