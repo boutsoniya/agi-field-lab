@@ -8,13 +8,7 @@ const RULES = [
   "Return only the final x, y and direction for each task."
 ];
 
-const TASKS = [
-  {id:"CG-001-A",start:{x:0,y:0,d:"N"},ops:"move forward twice; turn right; move forward once",expected:{x:1,y:2,d:"E"},novelty:"Known primitives in a new sequence"},
-  {id:"CG-001-B",start:{x:2,y:-1,d:"E"},ops:"turn left twice; move forward three times",expected:{x:-1,y:-1,d:"W"},novelty:"Repeated rotation and movement"},
-  {id:"CG-001-C",start:{x:2,y:2,d:"E"},ops:"move forward once; turn left; move forward once",expected:{x:3,y:3,d:"N"},novelty:"Change of direction between movements"},
-  {id:"CG-001-D",start:{x:0,y:0,d:"N"},ops:"repeat [turn right; move forward] twice",expected:{x:1,y:-1,d:"S"},novelty:"Nested repeated action pattern"},
-  {id:"CG-001-E",start:{x:2,y:2,d:"S"},ops:"move forward three times; turn left; move forward twice",expected:{x:4,y:-1,d:"E"},novelty:"Longer sequence with a changed starting orientation"}
-];
+const TASKS=window.BenchmarkScoring.TASKS;
 
 const directionOrder=window.BenchmarkScoring.DIRECTIONS;
 const root=document.querySelector("#tasks");
@@ -31,7 +25,7 @@ function renderTasks(){
    <div class="task-head"><span>TASK ${index+1} · ${task.id}</span><span>${task.novelty}</span></div>
    <h2>Predict the final state</h2>
    <p>Starting state: <strong>(${task.start.x}, ${task.start.y}, ${task.start.d})</strong></p>
-   <pre>${task.ops}</pre>
+   <pre>${task.operations}</pre>
    <div class="answer-grid">
     <label>Final x<input type="number" step="1" data-field="x" aria-label="Final x for ${task.id}"></label>
     <label>Final y<input type="number" step="1" data-field="y" aria-label="Final y for ${task.id}"></label>
