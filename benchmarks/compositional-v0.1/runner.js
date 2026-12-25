@@ -119,11 +119,13 @@ async function score(){
   feedback.className="feedback "+(outcome.status==="error"?"incorrect":(outcome.correct?"correct":"incorrect"));
   feedback.textContent=outcome.status==="error"?"Execution error: "+outcome.error.message:(outcome.correct?"Exact state match.":`Expected (${outcome.expected.x}, ${outcome.expected.y}, ${outcome.expected.d}); received ${outcome.answer.x===null?"—":outcome.answer.x}, ${outcome.answer.y===null?"—":outcome.answer.y}, ${outcome.answer.d||"—"}.`);
  });
- const correct=outcomes.filter(outcome=>outcome.correct===true).length;
- const total=outcomes.length;
- const percentage=Math.round((correct/total)*100);
- document.querySelector("#scoreValue").textContent=`${correct} / ${total} · ${percentage}%`;
- document.querySelector("#scoreSummary").textContent=correct===total?"All submitted states matched the reference. Record the model version and repeat with controlled settings.":`${total-correct} task(s) did not match the reference state. Inspect the errors rather than relying on the aggregate score alone.`;
+ const completed=outcomes.filter(outcome=>outcome.status!=="error");
+ const correct=completed.filter(outcome=>outcome.correct===true).length;
+ const total=completed.length;
+ const errors=outcomes.length-total;
+ const percentage=total?Math.round((correct/total)*100):null;
+ document.querySelector("#scoreValue").textContent=total?`${correct} / ${total} completed · ${percentage}%`:"No valid score";
+ document.querySelector("#scoreSummary").textContent=(errors?`${errors} task(s) failed during execution and were excluded from accuracy. `:"")+(total?(correct===total?"All completed task outputs matched the reference.":"Inspect incorrect outputs and compare the task-level results."):"No tasks completed successfully; check the local model connection and output format.");
  document.querySelector("#feedbackList").innerHTML=outcomes.map(o=>`<div class="feedback ${o.status==="error"?"incorrect":(o.correct?"correct":"incorrect")}">${o.task_id}: ${o.status==="error"?"ERROR · "+o.error.message:(o.correct?"PASS":"REVIEW · expected ("+o.expected.x+", "+o.expected.y+", "+o.expected.d+")")}</div>`).join("");
  document.querySelector("#result").classList.add("show");
  document.querySelector("#result").scrollIntoView({behavior:"smooth",block:"start"});
