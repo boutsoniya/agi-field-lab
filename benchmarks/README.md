@@ -148,3 +148,8 @@ Run its tests with:
 ```sh
 node --test benchmarks/calibration-v0.1/scoring.test.js
 ```
+
+
+## Shared execution engine
+
+The [provider-neutral execution core](./core/) separates benchmark tasks from model providers. A benchmark supplies its task list, evaluator and metric summary; an adapter supplies one output per task. The first-class manual adapter supports human-operated evaluation without an API or model integration. Adapter failures are recorded explicitly, execution is sequential by default, and hidden retries are not performed. See the core guide for the adapter contract, examples and privacy constraints.
