@@ -124,6 +124,7 @@
       started_at: startedAt.toISOString(),
       completed_at: completedAt.toISOString(),
       cancelled,
+      status: cancelled ? "cancelled" : summary === null ? "incomplete" : "completed",
       outcomes,
       records: executionRecords
     };
