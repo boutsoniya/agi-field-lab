@@ -14,7 +14,7 @@ Thank you for helping make this a useful, rigorous and welcoming resource.
 ## Before you start
 
 1. Search existing issues and pull requests.
-2. For a new feature or benchmark, open an issue describing the problem, intended users and acceptance criteria.
+2. For a new feature or benchmark, open an issue describing the problem, intended users and acceptance criteria. Use the GitHub Benchmark task proposal template for new task submissions.
 3. Discuss substantial design changes before implementation.
 4. Keep pull requests focused. Explain what changed, why it matters and how you tested it.
 
