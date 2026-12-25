@@ -1,5 +1,5 @@
 "use strict";
-const test=require("node:test"),assert=require("node:assert/strict");
+const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs");
 const {generateSuite}=require("./generator.js");
 test("same seed reproduces the full latent process, observations and outcomes",()=>assert.deepEqual(generateSuite(73,200),generateSuite(73,200)));
 test("each task hides its latent rate in the prompt and records a valid posterior predictive reference",()=>{
@@ -27,4 +27,13 @@ test("seed and count validation is strict",()=>{
  assert.throws(()=>generateSuite(-1,100),/seed/);
  assert.throws(()=>generateSuite(1,99),/100 to 1000/);
  assert.throws(()=>generateSuite(1,1001),/100 to 1000/);
+});
+
+test("browser and generated task instructions use the same 0-to-100 forecast scale",()=>{
+ const suite=generateSuite(20261225,100);
+ assert.ok(suite.tasks.every(task=>!task.prompt.includes("Return a probability from 0 to 1")));
+ const html=fs.readFileSync(require.resolve("./index.html"),"utf8");
+ assert.match(html,/Enter a probability from 0 to 100/);
+ assert.match(html,/Forecast \(0 to 100\)/);
+ assert.match(html,/min="0" max="100"/);
 });
