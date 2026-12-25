@@ -4,7 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { validateTaskSuite, scoreAnswers } = require("./scoring.js");
+const { validateTaskSuite, simulateTask, scoreAnswers } = require("./scoring.js");
 
 const suite = JSON.parse(fs.readFileSync(path.join(__dirname, "task-suite.json"), "utf8"));
 const referenceAnswers = [
@@ -17,6 +17,19 @@ const referenceAnswers = [
 
 test("published task suite satisfies the structural contract", () => {
   assert.deepEqual(validateTaskSuite(suite), []);
+});
+
+test("reference simulator independently reproduces every answer key", () => {
+  for (const task of suite.tasks) {
+    assert.deepEqual(simulateTask(task), task.expected, task.id);
+  }
+});
+
+test("reference simulator rejects unsupported instructions", () => {
+  assert.throws(
+    () => simulateTask({ start: { x: 0, y: 0, d: "N" }, operations: "teleport to the moon" }),
+    /Unsupported instruction/
+  );
 });
 
 test("all five reference answers receive a perfect score", () => {
