@@ -35,7 +35,7 @@ test("CLI benchmark registry loads reproducible benchmark contracts",()=>{
  const cal=loadBenchmark("calibration-v0.2",7,100);
  assert.equal(cal.benchmark.version,"0.2.0");
  assert.equal(cal.suite.tasks.length,100);
- assert.throws(()=>loadBenchmark("unknown",7,20),/Unsupported benchmark/);
+ const cal3=loadBenchmark("calibration-v0.3",7,100);\n assert.equal(cal3.benchmark.version,"0.3.0");\n assert.equal(cal3.suite.tasks.length,100);\n assert.throws(()=>loadBenchmark("unknown",7,20),/Unsupported benchmark/);
 });
 test("one correct answer out of twenty scores 5 percent; malformed replies remain in denominator",async()=>{
  const benchmark=loadBenchmark("compositional-v0.2",123,20);
@@ -88,4 +88,32 @@ test("calibration does not produce a score when any forecast response is malform
  assert.equal(result.report,null);
  assert.equal(result.execution.outcomes.filter(item=>item.response_status==="invalid_format").length,1);
  assert.equal(result.execution.outcomes[0].raw_output,"unreadable response");
+});
+
+test("calibration v0.3 parses forecasts and retains the Bayesian reference",()=>{
+ const benchmark=loadBenchmark("calibration-v0.3",77,100);
+ const task=benchmark.suite.tasks[0];
+ const outcome=benchmark.evaluate({task,output:'{"probability":0.67}'});
+ assert.equal(outcome.response_status,"valid");
+ assert.equal(outcome.reference_probability,(task.sample_successes+1)/(task.sample_trials+2));
+ assert.equal(outcome.raw_output,'{"probability":0.67}');
+ const invalid=benchmark.evaluate({task,output:"The answer is 67%"});
+ assert.equal(invalid.response_status,"invalid_format");
+ assert.equal(invalid.raw_output,"The answer is 67%");
+});
+test("calibration v0.3 suppresses aggregate scores on malformed replies",async()=>{
+ const benchmark=loadBenchmark("calibration-v0.3",91,100);
+ let index=0;
+ const adapter={id:"calibration-v03-fixture",async run(){
+  index++;
+  return {output:index===1?"invalid":'{"probability":0.5}'};
+ }};
+ const result=await runExperiment({
+  benchmark:benchmark.benchmark,tasks:benchmark.suite.tasks,adapter,
+  model:{provider:"test",model_version:"fixture"},seed:91,
+  evaluate:benchmark.evaluate,summarize:benchmark.summarize,limitations:benchmark.limitations
+ });
+ assert.equal(result.report,null);
+ assert.equal(result.execution.outcomes.filter(x=>x.response_status==="invalid_format").length,1);
+ assert.equal(result.execution.outcomes[0].raw_output,"invalid");
 });
