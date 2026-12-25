@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Compare repeated AGI Field Lab benchmark runs using transparent aggregate and task-level statistics.">
+<title>Benchmark Comparison Lab · AGI Field Lab</title>
+<link rel="stylesheet" href="../../styles.css">
+<style>
+main{max-width:1100px;margin:auto;padding:60px 5vw}.hero h1{font:500 clamp(40px,7vw,68px)/.98 Georgia,serif;letter-spacing:-.045em}.hero h1 span{color:var(--accent)}.hero p{max-width:760px;color:#555}.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0}.eyebrow{font-size:10px;letter-spacing:.14em;color:var(--accent2);font-weight:800}.note{font-size:12px;color:var(--muted);line-height:1.6}.upload{display:block;padding:22px;border:1px dashed var(--line);border-radius:10px;margin:14px 0;background:#fff}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{padding:14px;background:#f1eee8;border-radius:10px}.metric strong{display:block;font:500 28px Georgia,serif}.metric span{font-size:11px;color:var(--muted)}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.warning{padding:12px;border-radius:9px;background:#f8eee1;color:#805018;font-size:12px;margin-top:12px}.error{color:#9b3025;font-size:12px}.run-card{border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px}.run-card h3{font:500 18px Georgia,serif;margin:0 0 7px}.hidden{display:none}@media(max-width:650px){.summary-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="../../"><span class="brand-mark">AI</span><span>AGI FIELD LAB</span></a><nav><a href="../../atlas/">Intelligence Atlas</a><a href="../">Benchmark Lab</a><a href="../../ROADMAP.md">Roadmap</a></nav><a class="ghost" href="../../">Home ↗</a></header>
+<main>
+<section class="hero"><div class="eyebrow">BENCHMARK LAB · EXPERIMENT ANALYSIS</div><h1>Compare<br><span>model runs.</span></h1><p>Import JSON reports exported by the Compositional Generalisation prototype. Compare repeated runs, inspect per-task accuracy and export a consolidated dataset. Analysis happens locally in your browser.</p></section>
+<section class="panel"><div class="eyebrow">01 · IMPORT REPORTS</div><label class="upload">Choose one or more AGI Field Lab result JSON files<input id="files" type="file" accept=".json,application/json" multiple></label><p class="note">Only reports with a valid benchmark ID, version, score and unique task outcomes are accepted. No files are uploaded to a server. Keep benchmark versions separate when interpreting results.</p><div class="actions"><button class="primary" id="analyze">Analyze selected reports</button><button class="secondary" id="clear">Clear results</button></div><div id="importStatus" class="note" aria-live="polite">No reports analyzed yet.</div></section>
+<section id="results" class="hidden">
+<div class="summary-grid"><div class="metric"><strong id="accepted">0</strong><span>Accepted reports</span></div><div class="metric"><strong id="rejected">0</strong><span>Rejected reports</span></div><div class="metric"><strong id="groups">0</strong><span>Model groups</span></div></div>
+<div class="panel"><div class="eyebrow">02 · MODEL SUMMARY</div><div class="table-wrap"><table><thead><tr><th>Provider / model</th><th>Runs</th><th>Mean</th><th>SD</th><th>Range</th><th>Protocol</th></tr></thead><tbody id="summaryRows"></tbody></table></div><p class="note">Mean and standard deviation are calculated across run-level percentages. Standard deviation is the population SD. Protocol is comparable only when temperature and tool-access metadata match across all runs in that group.</p></div>
+<div class="panel"><div class="eyebrow">03 · TASK-LEVEL ACCURACY</div><div id="taskDetails"></div></div>
+<div class="panel"><div class="eyebrow">04 · DATA EXPORT</div><div class="actions"><button class="primary" id="exportJson">Export summary JSON</button><button class="secondary" id="exportCsv">Export summary CSV</button></div></div>
+</section>
+</main>
+<footer>AGI FIELD LAB · EXPERIMENT ANALYSIS · <a href="https://github.com/boutsoniya/AGI">SOURCE ON GITHUB</a></footer>
+<script src="comparison.js"></script><script src="app.js"></script>
+</body></html>
