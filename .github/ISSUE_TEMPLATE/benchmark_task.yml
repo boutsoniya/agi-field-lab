@@ -1,0 +1,46 @@
+name: Benchmark task proposal
+description: Propose a precise, reproducible task for the Benchmark Lab.
+title: "[Benchmark]: "
+body:
+  - type: textarea
+    id: capability
+    attributes:
+      label: Capability and intended construct
+      description: What specific capability should this task probe, and what should it not be interpreted as measuring?
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: Task specification
+      description: Provide exact instructions, inputs, constraints and expected output format.
+    validations:
+      required: true
+  - type: textarea
+    id: scoring
+    attributes:
+      label: Scoring contract
+      description: Define pass criteria, partial credit, edge cases and whether scoring is deterministic, human-reviewed or model-graded.
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Examples and edge cases
+      description: Include representative examples, expected outputs and likely failure modes.
+    validations:
+      required: true
+  - type: textarea
+    id: provenance
+    attributes:
+      label: Data provenance and licence
+      description: Identify data sources, licences, collection procedures and any privacy considerations. State if no external data is used.
+    validations:
+      required: true
+  - type: textarea
+    id: limitations
+    attributes:
+      label: Limitations and possible shortcuts
+      description: Describe ambiguity, contamination risk, memorisation, prompt sensitivity and trivial ways to game the task.
+    validations:
+      required: true
