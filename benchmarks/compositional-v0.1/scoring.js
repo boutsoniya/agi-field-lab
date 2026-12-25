@@ -74,9 +74,9 @@
           }
           continue;
         }
-        const move = instruction.match(/^move\s+forward\s+(once|twice|three times)$/i);
+        const move = instruction.match(/^move\s+forward(?:\s+(once|twice|three times))?$/i);
         if (move) {
-          const count = move[1] === "once" ? 1 : move[1] === "twice" ? 2 : 3;
+          const count = !move[1] || move[1] === "once" ? 1 : move[1] === "twice" ? 2 : 3;
           const vectors = { N: [0, 1], E: [1, 0], S: [0, -1], W: [-1, 0] };
           const [dx, dy] = vectors[state.d];
           state.x += dx * count;
