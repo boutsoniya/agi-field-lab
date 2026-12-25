@@ -42,6 +42,7 @@ jobs:
       - name: Run benchmark unit tests
         run: |
           node --test benchmarks/compositional-v0.1/scoring.test.js
+          node --test benchmarks/compositional-v0.1/runner-integration.test.js
           node --test benchmarks/core/report-schema.test.js
           node --test benchmarks/core/executor.test.js
           node --test benchmarks/comparison/comparison.test.js
