@@ -56,20 +56,16 @@ function score() {
     temperature: document.querySelector("#temperature").value.trim() || null,
     tool_access: document.querySelector("#tools").value.trim() || null
   };
-  latestReport = {
-    benchmark_id: currentSuite.benchmark_id,
-    version: currentSuite.version,
-    capability: "compositional_generalisation",
-    seed: currentSuite.seed,
-    task_count: currentSuite.task_count,
-    generation: currentSuite.generation,
-    evaluation_protocol: "Seeded task generation; shared deterministic rules; human-entered model outputs; exact-match state scoring.",
+  latestReport = window.BenchmarkReportSchema.createReport({
+    benchmark: { id: currentSuite.benchmark_id, version: currentSuite.version, capability: "compositional_generalisation" },
+    run: { id: "cg002-" + currentSuite.seed + "-" + Date.now(), seed: currentSuite.seed, evaluated_at: new Date().toISOString(),
+      protocol: { task_count: currentSuite.task_count, generation: currentSuite.generation, description: "Seeded task generation; deterministic rules; human-entered model outputs; exact-match state scoring." } },
     model,
-    score: { correct: result.correct, total: result.total, percentage: result.percentage },
+    results: { primary_metric: { id: "exact_match_accuracy", label: "Exact-match accuracy", value: result.percentage, direction: "higher_is_better", unit: "%" },
+      metrics: [{ id: "exact_match_accuracy", label: "Exact-match accuracy", value: result.percentage, direction: "higher_is_better", unit: "%" }] },
     outcomes: result.outcomes,
-    limitations: currentSuite.limitations,
-    evaluated_at: new Date().toISOString()
-  };
+    limitations: currentSuite.limitations
+  });
   document.querySelector("#scoreValue").textContent = `${result.correct} / ${result.total} · ${result.percentage}%`;
   document.querySelector("#summary").textContent =
     `Benchmark v${currentSuite.version}; seed ${currentSuite.seed}; ${currentSuite.task_count} generated tasks. This is one run on one generated task set.`;
