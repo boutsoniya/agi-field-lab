@@ -23,8 +23,8 @@ function parseArgs(argv){
 function parseJsonObject(output){
  if(typeof output!=="string")throw new TypeError("Model output must be text.");
  let trimmed=output.trim();
- if(trimmed.startsWith("\`\`\`")){
-  const fenced=trimmed.match(/^\`\`\`(?:json)?\s*([\s\S]*?)\s*\`\`\`$/i);
+ if(trimmed.startsWith("\x60\x60\x60")){
+  const fenced=trimmed.match(/^\x60{3}(?:json)?\s*([\s\S]*?)\s*\x60{3}$/i);
   if(!fenced)throw new SyntaxError("Malformed fenced JSON response.");
   trimmed=fenced[1];
  }
