@@ -146,6 +146,7 @@
           execution_order: "sequential",
           completed_task_count: executionRecords.filter(item => item.status === "completed").length,
           failed_task_count: executionRecords.filter(item => item.status === "error").length,
+          invalid_response_count: outcomes.filter(item => item.response_status === "invalid_format").length,
           cancelled
         }
       },
