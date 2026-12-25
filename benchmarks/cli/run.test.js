@@ -11,6 +11,10 @@ test("CLI parses JSON objects and fenced JSON",()=>{
  assert.deepEqual(parseJsonObject('{"x":2,"y":3,"d":"N"}'),{x:2,y:3,d:"N"});
  assert.deepEqual(parseJsonObject('\x60\x60\x60json\n{"probability":0.4}\n\x60\x60\x60'),{probability:0.4});
 });
+test("JSON parser rejects preamble and trailing prose around an object",()=>{
+ assert.throws(()=>parseJsonObject('Here is the answer: {"x":1,"y":2,"d":"N"}'),/JSON/);
+ assert.throws(()=>parseJsonObject('{"x":1,"y":2,"d":"N"} trailing text'),/JSON/);
+});
 test("calibration parser accepts only decimal probability values",()=>{
  assert.equal(parseProbability('{"probability":0.72}'),0.72);
  assert.throws(()=>parseProbability('{"probability":72}'),/decimal from 0 to 1/);
