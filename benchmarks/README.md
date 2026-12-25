@@ -44,7 +44,7 @@ The first prototype is available at [`compositional-v0.1/`](./compositional-v0.1
 
 ## Seeded compositional task generator v0.2
 
-The [v0.2 browser prototype](./compositional-v0.2/) generates 5–100 deterministic tasks from an unsigned 32-bit seed. Each task composes two movement operations and two rotation operations in a seeded order, with a generated starting state. The generator uses a deterministic reference simulator to calculate answer keys. The same seed and task count reproduce the same suite.
+The [v0.2 browser prototype](./compositional-v0.2/) generates 5–100 deterministic tasks from an unsigned 32-bit seed. The generator builds each task record before passing it to the reference simulator, and its automated tests verify reproducibility and answer-key consistency. Each task composes two movement operations and two rotation operations in a seeded order, with a generated starting state. The generator uses a deterministic reference simulator to calculate answer keys. The same seed and task count reproduce the same suite.
 
 This version improves task variation and reproducibility, but it is not yet a validated distribution-shift benchmark. It has no separate training split, uses a narrow grammar, and seed variation is not a calibrated difficulty scale. Record the seed, benchmark version, model version, prompt and decoding/tool settings with every run.
 
