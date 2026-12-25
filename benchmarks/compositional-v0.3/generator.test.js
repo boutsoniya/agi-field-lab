@@ -18,7 +18,7 @@ test("generator creates balanced short and long sequence groups",()=>{
 });
 test("no task contains an adjacent inverse turn pair",()=>{
  const suite=generateSuite(98765,100);
- assert.ok(suite.tasks.every(task=>!hasAdjacentInverseTurns(task.operations.split("; "))));
+ assert.ok(suite.tasks.every(task=>!hasAdjacentInverseTurns(task.operations.split("; "))));\n assert.ok(suite.tasks.every(task=>task.split==="generated_evaluation"));\n assert.equal(suite.generation.evaluation_split,"generated evaluation tasks; no training or example split is defined");
 });
 test("all task IDs are unique and reference answers match the simulator",()=>{
  const suite=generateSuite(55,50);
