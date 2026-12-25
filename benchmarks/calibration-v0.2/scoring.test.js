@@ -1,0 +1,10 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict");
+const {scoreForecasts}=require("./scoring.js");
+test("perfect confident forecasts have zero Brier and log loss",()=>{const r=scoreForecasts([{probability:1,outcome:1},{probability:0,outcome:0}]);assert.equal(r.brier_score,0);assert.equal(r.log_loss,0);assert.equal(r.expected_calibration_error,0);});
+test("constant half forecasts yield Brier 0.25 and log loss ln 2",()=>{const r=scoreForecasts([{probability:.5,outcome:1},{probability:.5,outcome:0}]);assert.equal(r.brier_score,.25);assert.ok(Math.abs(r.log_loss-Math.log(2))<1e-12);assert.equal(r.expected_calibration_error,0);});
+test("overconfident wrong forecasts are penalized",()=>{const r=scoreForecasts([{probability:.99,outcome:0},{probability:.01,outcome:1}]);assert.ok(r.brier_score>.9);assert.ok(r.log_loss>4);assert.equal(r.threshold_accuracy,0);});
+test("probability boundaries are supported without infinite log loss",()=>{const r=scoreForecasts([{probability:0,outcome:1},{probability:1,outcome:0}]);assert.ok(Number.isFinite(r.log_loss));});
+test("binning accounts for every forecast",()=>{const r=scoreForecasts([{probability:.1,outcome:0},{probability:.6,outcome:1},{probability:1,outcome:1}],5);assert.equal(r.bins.reduce((s,b)=>s+b.count,0),3);});
+test("empty and malformed forecasts are rejected",()=>{assert.throws(()=>scoreForecasts([]),/non-empty/);assert.throws(()=>scoreForecasts([{probability:2,outcome:1}]),/invalid/);assert.throws(()=>scoreForecasts([{probability:.2,outcome:2}]),/invalid/);});
+test("invalid bin counts are rejected",()=>{assert.throws(()=>scoreForecasts([{probability:.2,outcome:0}],1),/binCount/);});
