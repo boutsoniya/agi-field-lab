@@ -46,26 +46,54 @@ function readAnswers(){
 }
 
 async function score(){
- const answers=readAnswers();
+ const mode=document.querySelector("#executionMode").value;
+ const temperatureText=document.querySelector("#temperature").value.trim();
+ const temperature=temperatureText===""?null:Number(temperatureText);
+ const localModel=document.querySelector("#ollamaModel").value.trim();
+ if(mode==="ollama"&&!localModel)throw new Error("Enter the exact Ollama model name installed on this computer.");
  const metadata={
-  provider:document.querySelector("#provider").value.trim()||"manual",
-  model_version:document.querySelector("#modelVersion").value.trim()||"human-operated",
-  temperature:document.querySelector("#temperature").value.trim()||null,
-  tool_access:document.querySelector("#toolAccess").value.trim()||null
+  provider:mode==="ollama"?"ollama":(document.querySelector("#provider").value.trim()||"manual"),
+  model_version:mode==="ollama"?localModel:(document.querySelector("#modelVersion").value.trim()||"human-operated"),
+  temperature:temperatureText||null,
+  tool_access:document.querySelector("#toolAccess").value.trim()||"none"
  };
- const answerById=new Map(answers.map(item=>[item.task_id,item.answer]));
- const adapter=window.BenchmarkManualAdapter.createManualAdapter(async ({task})=>answerById.get(task.id)||{});
+ let adapter;
+ if(mode==="ollama"){
+  adapter=window.BenchmarkOllamaAdapter.createOllamaAdapter({
+   model:localModel,
+   systemPrompt:RULES.join("\\n"),
+   buildPrompt:task=>[
+    "Solve this movement-composition task.",
+    "Starting state: ("+task.start.x+", "+task.start.y+", "+task.start.d+").",
+    "Operations: "+task.operations,
+    "Return exactly one JSON object with integer fields x, y and string field d (N, E, S or W). Do not include explanation."
+   ].join("\\n")
+  });
+ }else{
+  const answers=readAnswers();
+  const answerById=new Map(answers.map(item=>[item.task_id,item.answer]));
+  adapter=window.BenchmarkManualAdapter.createManualAdapter(async ({task})=>answerById.get(task.id)||{});
+ }
  const result=await window.BenchmarkExecutor.runExperiment({
   benchmark:{id:"AGI-FL-CG-001",version:"0.1.0",capability:"compositional_generalisation"},
   tasks:TASKS,
   adapter,
   model:metadata,
+  settings:{temperature},
   protocol:{
    scoring:"exact_match_all_state_fields",
-   description:"Shared rules and task text displayed in the browser; model outputs are entered by a human operator.",
+   execution_mode:mode,
+   description:mode==="ollama"?"Local Ollama model execution on the contributor's computer.":"Shared rules and task text displayed in the browser; model outputs are entered by a human operator.",
    prompt_version:"shared-rules-v0.1"
   },
-  evaluate:({task,output})=>window.BenchmarkScoring.scoreAnswers([task],[{task_id:task.id,answer:output}]).outcomes[0],
+  evaluate:({task,output})=>{
+   let answer=output;
+   if(typeof output==="string"){
+    const match=output.match(/\\{[\\s\\S]*\\}/);
+    answer=JSON.parse(match?match[0]:output);
+   }
+   return window.BenchmarkScoring.scoreAnswers([task],[{task_id:task.id,answer}]).outcomes[0];
+  },
   summarize:({outcomes})=>{
    const correct=outcomes.filter(outcome=>outcome.correct===true).length;
    const percentage=Math.round((correct/outcomes.length)*100);
@@ -74,7 +102,7 @@ async function score(){
   },
   limitations:[
    "Five fixed tasks only; not a validated benchmark.",
-   "Answers are entered by a human operator after running a model; no model API is connected.",
+   mode==="ollama"?"Local inference depends on the installed Ollama model and local runtime configuration.":"Answers are entered by a human operator after running a model; no model API is connected.",
    "Exact-match scoring does not evaluate explanation quality or the reasoning process.",
    "Performance on this suite does not establish general intelligence."
   ]
@@ -85,15 +113,15 @@ async function score(){
   const card=root.querySelector(`[data-task="${outcome.task_id}"]`);
   const feedback=card.querySelector(".feedback");
   feedback.hidden=false;
-  feedback.className="feedback "+(outcome.correct?"correct":"incorrect");
-  feedback.textContent=outcome.correct?"Exact state match.":`Expected (${outcome.expected.x}, ${outcome.expected.y}, ${outcome.expected.d}); received ${outcome.answer.x===null?"—":outcome.answer.x}, ${outcome.answer.y===null?"—":outcome.answer.y}, ${outcome.answer.d||"—"}.`;
+  feedback.className="feedback "+(outcome.status==="error"?"incorrect":(outcome.correct?"correct":"incorrect"));
+  feedback.textContent=outcome.status==="error"?"Execution error: "+outcome.error.message:(outcome.correct?"Exact state match.":`Expected (${outcome.expected.x}, ${outcome.expected.y}, ${outcome.expected.d}); received ${outcome.answer.x===null?"—":outcome.answer.x}, ${outcome.answer.y===null?"—":outcome.answer.y}, ${outcome.answer.d||"—"}.`);
  });
  const correct=outcomes.filter(outcome=>outcome.correct===true).length;
  const total=outcomes.length;
  const percentage=Math.round((correct/total)*100);
  document.querySelector("#scoreValue").textContent=`${correct} / ${total} · ${percentage}%`;
  document.querySelector("#scoreSummary").textContent=correct===total?"All submitted states matched the reference. Record the model version and repeat with controlled settings.":`${total-correct} task(s) did not match the reference state. Inspect the errors rather than relying on the aggregate score alone.`;
- document.querySelector("#feedbackList").innerHTML=outcomes.map(o=>`<div class="feedback ${o.correct?"correct":"incorrect"}">${o.task_id}: ${o.correct?"PASS":"REVIEW"} · expected (${o.expected.x}, ${o.expected.y}, ${o.expected.d})</div>`).join("");
+ document.querySelector("#feedbackList").innerHTML=outcomes.map(o=>`<div class="feedback ${o.status==="error"?"incorrect":(o.correct?"correct":"incorrect")}">${o.task_id}: ${o.status==="error"?"ERROR · "+o.error.message:(o.correct?"PASS":"REVIEW · expected ("+o.expected.x+", "+o.expected.y+", "+o.expected.d+")")}</div>`).join("");
  document.querySelector("#result").classList.add("show");
  document.querySelector("#result").scrollIntoView({behavior:"smooth",block:"start"});
 }
