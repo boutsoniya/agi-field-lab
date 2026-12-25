@@ -19,7 +19,10 @@ test("CLI benchmark registry loads reproducible benchmark contracts",()=>{
  const comp=loadBenchmark("compositional-v0.2",7,5);
  assert.equal(comp.benchmark.version,"0.2.0");
  assert.equal(comp.suite.tasks.length,5);
- const comp3=loadBenchmark("compositional-v0.3",7,10);\n assert.equal(comp3.benchmark.version,"0.3.0");\n assert.equal(comp3.suite.tasks.length,10);\n const cal=loadBenchmark("calibration-v0.2",7,100);
+ const comp3=loadBenchmark("compositional-v0.3",7,10);
+ assert.equal(comp3.benchmark.version,"0.3.0");
+ assert.equal(comp3.suite.tasks.length,10);
+ const cal=loadBenchmark("calibration-v0.2",7,100);
  assert.equal(cal.benchmark.version,"0.2.0");
  assert.equal(cal.suite.tasks.length,100);
  assert.throws(()=>loadBenchmark("unknown",7,5),/Unsupported benchmark/);
