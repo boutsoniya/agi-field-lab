@@ -35,7 +35,10 @@ test("CLI benchmark registry loads reproducible benchmark contracts",()=>{
  const cal=loadBenchmark("calibration-v0.2",7,100);
  assert.equal(cal.benchmark.version,"0.2.0");
  assert.equal(cal.suite.tasks.length,100);
- const cal3=loadBenchmark("calibration-v0.3",7,100);\n assert.equal(cal3.benchmark.version,"0.3.0");\n assert.equal(cal3.suite.tasks.length,100);\n assert.throws(()=>loadBenchmark("unknown",7,20),/Unsupported benchmark/);
+ const cal3=loadBenchmark("calibration-v0.3",7,100);
+ assert.equal(cal3.benchmark.version,"0.3.0");
+ assert.equal(cal3.suite.tasks.length,100);
+ assert.throws(()=>loadBenchmark("unknown",7,20),/Unsupported benchmark/);
 });
 test("one correct answer out of twenty scores 5 percent; malformed replies remain in denominator",async()=>{
  const benchmark=loadBenchmark("compositional-v0.2",123,20);
