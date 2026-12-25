@@ -201,11 +201,12 @@ node --test benchmarks/compositional-v0.3/runner-integration.test.js
 ```
 
 
+
 ## Calibration & Bayesian updating v0.3
 
 The [v0.3 experiment](./calibration-v0.3/) changes the task from reading off a disclosed historical frequency to Bayesian updating from a small sample. For each task, a hidden event rate is drawn independently from a Uniform(0, 1) prior. A sample of 2–8 Bernoulli trials is generated from that rate; the prompt discloses the prior and sample count but not the latent rate or next outcome. One additional Bernoulli outcome is then sampled from the same hidden rate.
 
-For observed successes \\(s\\) in \\(n\\) trials, the posterior is \\(\\operatorname{Beta}(s+1,n-s+1)\\), and the posterior predictive probability of the next success is \\( (s+1)/(n+2) \\). The report retains Brier score and log loss against the sampled outcome, plus posterior-predictive MAE and RMSE measuring distance from the Bayes-optimal reference forecast. ECE and threshold accuracy are secondary descriptive metrics.
+For observed successes \(s\) in \(n\) trials, the posterior is \(\operatorname{Beta}(s+1,n-s+1)\), and the posterior predictive probability of the next success is \((s+1)/(n+2)\). The report retains Brier score and log loss against the sampled outcome, plus posterior-predictive MAE and RMSE measuring distance from the Bayes-optimal reference forecast. ECE and threshold accuracy are secondary descriptive metrics.
 
 This is a test of Bayesian probability updating under a stated prior—not a test of a model's confidence in its own answers. The posterior predictive reference is an expectation under the prior and observed sample, not the hidden latent rate. Each task has one future outcome, so Brier and log loss remain noisy; use multiple seeds and disclose the complete protocol. A malformed forecast or infrastructure failure suppresses the aggregate calibration score while preserving the execution trace. No retry is performed in v0.3.
 
@@ -216,4 +217,3 @@ node --test benchmarks/calibration-v0.3/generator.test.js
 node --test benchmarks/calibration-v0.3/scoring.test.js
 node --test benchmarks/calibration-v0.3/runner-integration.test.js
 \`\`\`
-
