@@ -1,129 +1,39 @@
 "use strict";
-
-(function (root, factory) {
-  const api = factory();
-  if (typeof module !== "undefined" && module.exports) module.exports = api;
-  if (root) root.BenchmarkComparison = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function () {
-  function validateReport(report) {
-    const errors = [];
-    if (!report || typeof report !== "object") return ["Report must be an object."];
-    if (typeof report.benchmark_id !== "string" || !report.benchmark_id) errors.push("benchmark_id is required.");
-    if (typeof report.version !== "string" || !report.version) errors.push("version is required.");
-    if (!report.model || typeof report.model !== "object") errors.push("model metadata is required.");
-    if (!report.score || !Number.isFinite(report.score.percentage) ||
-        !Number.isInteger(report.score.correct) || !Number.isInteger(report.score.total) ||
-        report.score.total <= 0 || report.score.correct < 0 ||
-        report.score.correct > report.score.total) errors.push("score fields are invalid.");
-    if (!Array.isArray(report.outcomes) || report.outcomes.length === 0) {
-      errors.push("outcomes must be a non-empty array.");
-    } else {
-      const ids = new Set();
-      for (const [index, outcome] of report.outcomes.entries()) {
-        if (!outcome || typeof outcome.task_id !== "string" || !outcome.task_id) {
-          errors.push(`outcomes[${index}].task_id is required.`);
-          continue;
-        }
-        if (ids.has(outcome.task_id)) errors.push(`outcomes[${index}].task_id is duplicated.`);
-        ids.add(outcome.task_id);
-        if (typeof outcome.correct !== "boolean") errors.push(`outcomes[${index}].correct must be boolean.`);
-      }
-    }
-    return errors;
+(function(root,factory){
+ const schema=typeof module!=="undefined"&&module.exports?require("../core/report-schema.js"):root.BenchmarkReportSchema;
+ const api=factory(schema);
+ if(typeof module!=="undefined"&&module.exports)module.exports=api;
+ if(root)root.BenchmarkComparison=api;
+})(typeof globalThis!=="undefined"?globalThis:this,function(schema){
+ function validateReport(report){return schema.normalizeReport(report).errors;}
+ function protocolKey(p){return JSON.stringify({temperature:p.temperature??null,tool_access:p.tool_access??null,description:p.description??null});}
+ function summarizeReports(reports){
+  if(!Array.isArray(reports))throw new TypeError("reports must be an array.");
+  const invalid=[],valid=[];
+  reports.forEach((raw,index)=>{const n=schema.normalizeReport(raw);if(n.errors.length)invalid.push({index,errors:n.errors});else valid.push(n);});
+  const groups=new Map();
+  for(const r of valid){
+   const m=r.model||{},metric=r.metric;
+   const key=JSON.stringify([r.benchmark_id,r.benchmark_version,m.provider??"Unspecified provider",m.model_version??m.name??"Unspecified model",metric.id,metric.direction,metric.unit]);
+   if(!groups.has(key))groups.set(key,{benchmark_id:r.benchmark_id,benchmark_version:r.benchmark_version,provider:m.provider??"Unspecified provider",model_version:m.model_version??m.name??"Unspecified model",metric,runs:[],protocols:new Set()});
+   const g=groups.get(key);g.runs.push(r);g.protocols.add(protocolKey(r.protocol||{}));
   }
-
-  function protocolKey(model) {
-    return JSON.stringify({
-      temperature: model.temperature ?? null,
-      tool_access: model.tool_access ?? null
-    });
-  }
-
-  function summarizeReports(reports) {
-    if (!Array.isArray(reports)) throw new TypeError("reports must be an array.");
-    const invalid = [];
-    const valid = [];
-    reports.forEach((report, index) => {
-      const errors = validateReport(report);
-      if (errors.length) invalid.push({ index, errors });
-      else valid.push(report);
-    });
-
-    const groups = new Map();
-    for (const report of valid) {
-      const model = report.model;
-      const key = JSON.stringify([
-        report.benchmark_id,
-        report.version,
-        model.provider ?? "Unspecified provider",
-        model.model_version ?? "Unspecified model"
-      ]);
-      if (!groups.has(key)) {
-        groups.set(key, {
-          benchmark_id: report.benchmark_id,
-          benchmark_version: report.version,
-          provider: model.provider ?? "Unspecified provider",
-          model_version: model.model_version ?? "Unspecified model",
-          runs: [],
-          protocol_variants: new Set()
-        });
-      }
-      const group = groups.get(key);
-      group.runs.push(report);
-      group.protocol_variants.add(protocolKey(model));
-    }
-
-    const summaries = Array.from(groups.values()).map(group => {
-      const percentages = group.runs.map(run => run.score.percentage);
-      const mean = percentages.reduce((sum, value) => sum + value, 0) / percentages.length;
-      const variance = percentages.reduce((sum, value) => sum + ((value - mean) ** 2), 0) / percentages.length;
-      const taskIds = Array.from(new Set(group.runs.flatMap(run => run.outcomes.map(item => item.task_id)))).sort();
-      const taskAccuracy = taskIds.map(taskId => {
-        const observations = group.runs.flatMap(run => run.outcomes.filter(item => item.task_id === taskId));
-        const correct = observations.filter(item => item.correct).length;
-        return { task_id: taskId, correct, total: observations.length, accuracy: observations.length ? correct / observations.length * 100 : 0 };
-      });
-      return {
-        benchmark_id: group.benchmark_id,
-        benchmark_version: group.benchmark_version,
-        provider: group.provider,
-        model_version: group.model_version,
-        run_count: group.runs.length,
-        mean_percentage: Number(mean.toFixed(2)),
-        standard_deviation: Number(Math.sqrt(variance).toFixed(2)),
-        min_percentage: Math.min(...percentages),
-        max_percentage: Math.max(...percentages),
-        protocol_variant_count: group.protocol_variants.size,
-        protocol_comparable: group.protocol_variants.size === 1,
-        task_accuracy: taskAccuracy,
-        runs: group.runs.map(run => ({
-          evaluated_at: run.evaluated_at ?? null,
-          percentage: run.score.percentage,
-          correct: run.score.correct,
-          total: run.score.total,
-          temperature: run.model.temperature ?? null,
-          tool_access: run.model.tool_access ?? null
-        }))
-      };
-    }).sort((a, b) => a.provider.localeCompare(b.provider) || a.model_version.localeCompare(b.model_version));
-
-    return { accepted_reports: valid.length, rejected_reports: invalid.length, invalid, summaries };
-  }
-
-  function toCSV(summary) {
-    const rows = [["benchmark_id", "benchmark_version", "provider", "model_version", "run_count", "mean_percentage", "standard_deviation", "min_percentage", "max_percentage", "protocol_comparable"]];
-    for (const item of summary.summaries) {
-      rows.push([
-        item.benchmark_id, item.benchmark_version, item.provider, item.model_version,
-        item.run_count, item.mean_percentage, item.standard_deviation,
-        item.min_percentage, item.max_percentage, item.protocol_comparable
-      ]);
-    }
-    return rows.map(row => row.map(value => {
-      const text = String(value ?? "");
-      return /[",\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
-    }).join(",")).join("\n");
-  }
-
-  return { validateReport, summarizeReports, toCSV };
+  const summaries=[...groups.values()].map(g=>{
+   const values=g.runs.map(r=>r.metric.value),mean=values.reduce((a,b)=>a+b,0)/values.length;
+   const variance=values.reduce((a,v)=>a+(v-mean)**2,0)/values.length;
+   const hasTaskAccuracy=g.runs.every(r=>r.outcomes.every(o=>typeof o.correct==="boolean"));
+   const ids=hasTaskAccuracy?[...new Set(g.runs.flatMap(r=>r.outcomes.map(o=>o.task_id)))].sort():[];
+   const task_accuracy=ids.map(id=>{const obs=g.runs.flatMap(r=>r.outcomes.filter(o=>o.task_id===id));const correct=obs.filter(o=>o.correct).length;return{task_id:id,correct,total:obs.length,accuracy:correct/obs.length*100};});
+   const s={benchmark_id:g.benchmark_id,benchmark_version:g.benchmark_version,provider:g.provider,model_version:g.model_version,metric_id:g.metric.id,metric_label:g.metric.label,metric_direction:g.metric.direction,metric_unit:g.metric.unit,run_count:values.length,mean_value:Number(mean.toFixed(4)),standard_deviation_value:Number(Math.sqrt(variance).toFixed(4)),min_value:Math.min(...values),max_value:Math.max(...values),protocol_variant_count:g.protocols.size,protocol_comparable:g.protocols.size===1,task_accuracy,has_task_accuracy,runs:g.runs.map(r=>({evaluated_at:r.evaluated_at,value:r.metric.value,protocol:r.protocol}))};
+   if(g.metric.id==="accuracy"&&g.metric.unit==="%"){s.mean_percentage=s.mean_value;s.standard_deviation=s.standard_deviation_value;s.min_percentage=s.min_value;s.max_percentage=s.max_value;}
+   return s;
+  }).sort((a,b)=>a.benchmark_id.localeCompare(b.benchmark_id)||a.metric_id.localeCompare(b.metric_id)||a.provider.localeCompare(b.provider)||a.model_version.localeCompare(b.model_version));
+  return{accepted_reports:valid.length,rejected_reports:invalid.length,invalid,summaries};
+ }
+ function toCSV(summary){
+  const rows=[["benchmark_id","benchmark_version","provider","model_version","metric_id","metric_label","direction","unit","run_count","mean_value","standard_deviation","min_value","max_value","protocol_comparable"]];
+  for(const s of summary.summaries)rows.push([s.benchmark_id,s.benchmark_version,s.provider,s.model_version,s.metric_id,s.metric_label,s.metric_direction,s.metric_unit,s.run_count,s.mean_value,s.standard_deviation_value,s.min_value,s.max_value,s.protocol_comparable]);
+  return rows.map(row=>row.map(v=>{const t=String(v??"");return/[",\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;}).join(",")).join("\n");
+ }
+ return{validateReport,summarizeReports,toCSV};
 });
