@@ -1,3 +1,21 @@
+# AGI Field Lab — Research & Product Roadmap
+
+This roadmap tracks two connected streams: the study of intelligence and the development of an open, reproducible platform. The original 100-day research journey remains part of the project history; entries are preserved as the knowledge base grows.
+
+## Platform milestones
+
+| Milestone | Deliverable | Status |
+|---|---|---|
+| Project foundation | Open-source identity, documentation, licence and contribution workflows | In progress |
+| Intelligence Atlas | Searchable map of research domains and learning paths | First version |
+| Interactive experiments | Browser-based experiments with transparent mechanics | Existing labs; expansion planned |
+| Benchmark specification | Versioned task format, scoring contracts and result metadata | Design |
+| Benchmark engine | Deterministic tasks, test suite, baseline runner and export | Planned |
+| Model adapters | Optional connectors for local and hosted models | Planned |
+| Community research | Reviewed tasks, replications and releases | Planned |
+
+## Research programme: 100-day foundation
+
 # 🧠 100 Days of AGI — Research Roadmap
 
 This is a living map, not a fixed syllabus. The topic can change when a new technique, model, benchmark, paper, or tool creates a better experiment.
@@ -157,3 +175,10 @@ This is a living map, not a fixed syllabus. The topic can change when a new tech
 A new technology can replace a planned day when it gives us a stronger experiment.
 
 Every change is recorded in the daily log so the history stays transparent.
+
+
+## Quality gates
+
+A feature is implemented only when working code, documentation and a reproducible test exist. A benchmark is not called stable until task definition, scoring, provenance, baselines, limitations and independent review are documented.
+
+The roadmap can change when a stronger experiment or research direction emerges. Preserve the learning history and explain why the plan changed.
