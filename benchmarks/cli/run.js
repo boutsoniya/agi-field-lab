@@ -22,9 +22,13 @@ function parseArgs(argv){
 }
 function parseJsonObject(output){
  if(typeof output!=="string")throw new TypeError("Model output must be text.");
- const trimmed=output.trim().replace(/^\x60{3}(?:json)?\s*/i,"").replace(/\s*\x60{3}$/,"");
- const match=trimmed.match(/\{[\s\S]*\}/);
- const value=JSON.parse(match?match[0]:trimmed);
+ let trimmed=output.trim();
+ if(trimmed.startsWith("\`\`\`")){
+  const fenced=trimmed.match(/^\`\`\`(?:json)?\s*([\s\S]*?)\s*\`\`\`$/i);
+  if(!fenced)throw new SyntaxError("Malformed fenced JSON response.");
+  trimmed=fenced[1];
+ }
+ const value=JSON.parse(trimmed);
  if(!value||typeof value!=="object"||Array.isArray(value))throw new TypeError("Expected a JSON object.");
  return value;
 }
@@ -201,25 +205,25 @@ async function main(argv=process.argv.slice(2)){
   protocol:{interface:"node-cli",prompt_version:benchmark.promptVersion,task_count:count,adapter:adapterId,base_url:baseUrl,temperature,tool_access:"none"},
   evaluate:benchmark.evaluate,summarize:benchmark.summarize,limitations:benchmark.limitations,
   onTaskComplete:({completed,total,outcome})=>{
-   if(completed%10===0||completed===total)process.stdout.write("Processed "+completed+"/"+total+(outcome.status==="error"?" · infrastructure failure: "+outcome.error.message:outcome.response_status==="invalid_format"?" · invalid model response":"")+"\\n");
+   if(completed%10===0||completed===total)process.stdout.write("Processed "+completed+"/"+total+(outcome.status==="error"?" · infrastructure failure: "+outcome.error.message:outcome.response_status==="invalid_format"?" · invalid model response":"")+"\n");
   }
  });
  const defaultName=benchmarkId+"-"+modelName.replace(/[^a-zA-Z0-9._-]+/g,"-")+"-seed-"+seed+".json";
  const output=path.resolve(args.output||path.join("reports",defaultName));
  await fs.mkdir(path.dirname(output),{recursive:true});
- const sidecar=output.replace(/\\.json$/,"")+".execution.json";
- await fs.writeFile(sidecar,JSON.stringify(result.execution,null,2)+"\\n","utf8");
+ const sidecar=output.replace(/\.json$/,"")+".execution.json";
+ await fs.writeFile(sidecar,JSON.stringify(result.execution,null,2)+"\n","utf8");
  const invalidResponses=result.execution.outcomes.filter(item=>item.response_status==="invalid_format").length;
  const infrastructureFailures=result.execution.records.filter(item=>item.status==="error").length;
  if(!result.report){
-  process.stderr.write("RUN INCOMPLETE · no score/report was produced. Invalid model responses: "+invalidResponses+" · infrastructure failures: "+infrastructureFailures+"\\n");
-  process.stderr.write("Execution trace: "+sidecar+"\\n");
+  process.stderr.write("RUN INCOMPLETE · no score/report was produced. Invalid model responses: "+invalidResponses+" · infrastructure failures: "+infrastructureFailures+"\n");
+  process.stderr.write("Execution trace: "+sidecar+"\n");
   process.exitCode=2;
   return;
  }
- await fs.writeFile(output,JSON.stringify(result.report,null,2)+"\\n","utf8");
- process.stdout.write("Report: "+output+"\\nExecution trace: "+sidecar+"\\n");
- process.stdout.write("Tasks: "+result.report.outcomes.length+" · invalid model responses: "+invalidResponses+" · infrastructure failures: "+infrastructureFailures+"\\n");
+ await fs.writeFile(output,JSON.stringify(result.report,null,2)+"\n","utf8");
+ process.stdout.write("Report: "+output+"\nExecution trace: "+sidecar+"\n");
+ process.stdout.write("Tasks: "+result.report.outcomes.length+" · invalid model responses: "+invalidResponses+" · infrastructure failures: "+infrastructureFailures+"\n");
 }
 if(require.main===module){
  main().catch(error=>{process.stderr.write("Error: "+error.message+"\n");process.exitCode=1;});
