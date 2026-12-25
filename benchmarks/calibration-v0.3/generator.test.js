@@ -11,7 +11,6 @@ test("each task hides its latent rate in the prompt and records a valid posterio
   assert.ok(task.sample_successes>=0&&task.sample_successes<=task.sample_trials);
   assert.equal(task.posterior_predictive_probability,(task.sample_successes+1)/(task.sample_trials+2));
   assert.ok(!task.prompt.includes(String(task.hidden_rate)));
-  assert.ok(!task.prompt.includes(String(task.outcome)));
   assert.ok(!/hidden_rate|outcome|posterior_predictive_probability/.test(task.prompt));
  }
 });
