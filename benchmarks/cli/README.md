@@ -1,6 +1,6 @@
 # AGI Field Lab command-line runner
 
-The CLI runs benchmark tasks through the same provider-neutral executor and canonical report schema used by the browser tools. It currently supports Compositional Generalisation v0.2 and v0.3, plus Calibration & Uncertainty v0.2.
+The CLI runs benchmark tasks through the same provider-neutral executor and canonical report schema used by the browser tools. It currently supports Compositional Generalisation v0.2 and v0.3, plus Calibration & Uncertainty v0.2 and Bayesian Updating v0.3.
 
 ## Requirements
 
@@ -20,7 +20,7 @@ node benchmarks/cli/run.js --benchmark compositional-v0.2 --adapter ollama --mod
 Calibration uses at least 100 events:
 
 ```sh
-node benchmarks/cli/run.js --benchmark calibration-v0.2 --adapter ollama --model qwen2.5:3b --seed 123 --count 200
+node benchmarks/cli/run.js --benchmark calibration-v0.2 --adapter ollama --model qwen2.5:3b --seed 123 --count 200\nnode benchmarks/cli/run.js --benchmark calibration-v0.3 --adapter ollama --model qwen2.5:3b --seed 123 --count 200
 ```
 
 ## Optional hosted inference
@@ -45,13 +45,13 @@ The default hosted base URL is `https://api.openai.com/v1`. Set `OPENAI_BASE_URL
 
 A fully scoreable run writes a canonical JSON report and an execution sidecar. An incomplete run writes only the execution sidecar, preserving raw outputs and per-task errors without publishing a partial score.
 
-By default, files are written under `reports/`. The seed, benchmark version, model identifier, prompt version, temperature, adapter and protocol are recorded. Execution is sequential and there are no hidden retries. Malformed model responses are retained as incorrect outcomes in exact-match accuracy denominators, with raw replies preserved. Transport/provider failures are recorded separately and make the run incomplete; no canonical score report is written. Calibration runs also produce no score if any forecast response is malformed or an infrastructure failure occurs.
+By default, files are written under `reports/`. The seed, benchmark version, model identifier, prompt version, temperature, adapter and protocol are recorded. Execution is sequential and there are no hidden retries. Malformed model responses are retained as incorrect outcomes in exact-match accuracy denominators, with raw replies preserved. Transport/provider failures are recorded separately and make the run incomplete; no canonical score report is written. Calibration v0.2 and v0.3 runs also produce no score if any forecast response is malformed or an infrastructure failure occurs. Calibration v0.3 additionally records the posterior predictive reference for every task and reports forecast distance from that reference. No retries are performed; retry policy is recorded as none.
 
 The CLI makes no telemetry requests. It does not upload reports. The Ollama adapter only accepts loopback endpoints; the hosted adapter is opt-in and requires an environment-provided API key.
 
 ## Current support and limitations
 
-The CLI currently supports three versioned task suites across two capability families. Other benchmark families will be added only after their task prompts, output parsers and scoring contracts have integration tests. A benchmark score describes performance on its specified task distribution; it is not evidence that a system has achieved AGI.
+The CLI currently supports four versioned task suites across three task families, including Bayesian probability updating. Other benchmark families will be added only after their task prompts, output parsers and scoring contracts have integration tests. A benchmark score describes performance on its specified task distribution; it is not evidence that a system has achieved AGI.
 
 Run CLI tests:
 
