@@ -109,3 +109,15 @@ A benchmark track should not be called stable until it has:
 ## What a score does not mean
 
 A score on one task family measures performance under that task's conditions. It does not establish consciousness, human-level understanding, transfer to arbitrary domains, or the achievement of AGI.
+
+## Memory and retrieval v0.1
+
+The [Memory & Retrieval prototype](./memory-retrieval-v0.1/) creates seeded episodes containing four structured facts, two unrelated distractors and five recall questions. Each episode includes a question about a fact that was never provided; the expected response is `NOT PROVIDED`. The generator is deterministic for a given seed and episode count. The scorer normalizes case and whitespace, but otherwise uses exact matching. Reports include task-level outcomes and can be imported into the Comparison Lab.
+
+The browser prototype stages the experiment as study, distractor and recall phases. It does not enforce a delay or prevent a participant from revisiting the study material, so protocol compliance is not guaranteed. Treat this as a short-term structured-recall micro-experiment, not a validated measure of long-term memory, retrieval-augmented generation, or general intelligence.
+
+Run its tests with:
+
+```sh
+node --test benchmarks/memory-retrieval-v0.1/generator.test.js
+```
