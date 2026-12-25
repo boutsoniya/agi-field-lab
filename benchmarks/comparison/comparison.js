@@ -12,11 +12,15 @@
   const invalid=[],valid=[];
   reports.forEach((raw,index)=>{const n=schema.normalizeReport(raw);if(n.errors.length)invalid.push({index,errors:n.errors});else valid.push(n);});
   const groups=new Map();
-  for(const r of valid){
-   const m=r.model||{},metric=r.metric;
-   const key=JSON.stringify([r.benchmark_id,r.benchmark_version,m.provider??"Unspecified provider",m.model_version??m.name??"Unspecified model",metric.id,metric.direction,metric.unit]);
-   if(!groups.has(key))groups.set(key,{benchmark_id:r.benchmark_id,benchmark_version:r.benchmark_version,provider:m.provider??"Unspecified provider",model_version:m.model_version??m.name??"Unspecified model",metric,runs:[],protocols:new Set()});
-   const g=groups.get(key);g.runs.push(r);g.protocols.add(protocolKey(r.protocol||{}));
+  for(const normalized of valid){
+   const reportMetrics=normalized.metrics&&normalized.metrics.length?normalized.metrics:[normalized.metric];
+   for(const metric of reportMetrics){
+    const r={...normalized,metric};
+    const m=r.model||{};
+    const key=JSON.stringify([r.benchmark_id,r.benchmark_version,m.provider??"Unspecified provider",m.model_version??m.name??"Unspecified model",metric.id,metric.direction,metric.unit]);
+    if(!groups.has(key))groups.set(key,{benchmark_id:r.benchmark_id,benchmark_version:r.benchmark_version,provider:m.provider??"Unspecified provider",model_version:m.model_version??m.name??"Unspecified model",metric,runs:[],protocols:new Set()});
+    const g=groups.get(key);g.runs.push(r);g.protocols.add(protocolKey(r.protocol||{}));
+   }
   }
   const summaries=[...groups.values()].map(g=>{
    const values=g.runs.map(r=>r.metric.value),mean=values.reduce((a,b)=>a+b,0)/values.length;
