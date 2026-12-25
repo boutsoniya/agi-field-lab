@@ -67,6 +67,45 @@ function loadBenchmark(id,seed,count){
    limitations:suite.limitations
   };
  }
+ if(id==="compositional-v0.3"){
+  const scoring=require("../compositional-v0.1/scoring.js");
+  const generator=require("../compositional-v0.3/generator.js");
+  const suite=generator.generateSuite(seed,count);
+  return {
+   suite,
+   benchmark:{id:suite.benchmark_id,version:suite.version,capability:"compositional_generalisation"},
+   promptVersion:"cli-compositional-v0.3",
+   systemPrompt:"You are completing a deterministic movement-state benchmark. Follow every operation in order. Return only valid JSON.",
+   buildPrompt:task=>[
+    "Starting state:",
+    JSON.stringify(task.start),
+    "Operations in exact order:",
+    task.operations,
+    "Return exactly one JSON object with integer fields x and y and direction field d whose value is N, E, S or W.",
+    "Do not include reasoning or markdown."
+   ].join("\\n"),
+   evaluate:({task,output})=>{
+    const answer=parseJsonObject(output);
+    const outcome=scoring.scoreAnswers([task],[{task_id:task.id,answer}]).outcomes[0];
+    return {...outcome,task_group:task.task_group,raw_output:output};
+   },
+   summarize:({outcomes})=>{
+    const metricFor=(items,id,label)=>{
+     const completed=items.filter(item=>item.status!=="error");
+     if(!completed.length)throw new Error("No completed tasks for "+label+".");
+     const correct=completed.filter(item=>item.correct===true).length;
+     return {id,label,value:correct/completed.length*100,direction:"higher_is_better",unit:"%"};
+    };
+    const metrics=[
+     metricFor(outcomes,"exact_match_accuracy_overall","Overall exact-match accuracy"),
+     metricFor(outcomes.filter(item=>item.task_group==="short_sequence"),"exact_match_accuracy_short","Short-sequence exact-match accuracy"),
+     metricFor(outcomes.filter(item=>item.task_group==="long_sequence"),"exact_match_accuracy_long","Long-sequence exact-match accuracy")
+    ];
+    return {results:{primary_metric:metrics[0],metrics}};
+   },
+   limitations:suite.limitations
+  };
+ }
  if(id==="calibration-v0.2"){
   const generator=require("../calibration-v0.2/generator.js");
   const scoring=require("../calibration-v0.2/scoring.js");
@@ -93,7 +132,7 @@ function loadBenchmark(id,seed,count){
    limitations:suite.limitations
   };
  }
- throw new Error("Unsupported benchmark. Choose compositional-v0.2 or calibration-v0.2.");
+ throw new Error("Unsupported benchmark. Choose compositional-v0.2, compositional-v0.3 or calibration-v0.2.");
 }
 function help(){
  return [
@@ -101,10 +140,10 @@ function help(){
   "",
   "Usage:",
   "  node benchmarks/cli/run.js --benchmark compositional-v0.2 --adapter ollama --model qwen2.5:3b --seed 123 --count 20",
-  "  node benchmarks/cli/run.js --benchmark calibration-v0.2 --adapter openai-compatible --model <model> --seed 123 --count 200",
+  "  node benchmarks/cli/run.js --benchmark compositional-v0.3 --adapter ollama --model qwen2.5:3b --seed 123 --count 20\n  node benchmarks/cli/run.js --benchmark calibration-v0.2 --adapter openai-compatible --model <model> --seed 123 --count 200",
   "",
   "Options:",
-  "  --benchmark       compositional-v0.2 | calibration-v0.2",
+  "  --benchmark       compositional-v0.2 | compositional-v0.3 | calibration-v0.2",
   "  --adapter         ollama | openai-compatible",
   "  --model           Exact installed/provider model identifier",
   "  --seed            Unsigned 32-bit seed (generated if omitted)",
