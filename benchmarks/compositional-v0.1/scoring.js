@@ -7,6 +7,14 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   const DIRECTIONS = ["N", "E", "S", "W"];
 
+  const TASKS = [
+    { id: "CG-001-A", start: { x: 0, y: 0, d: "N" }, operations: "move forward twice; turn right; move forward once", expected: { x: 1, y: 2, d: "E" }, novelty: "Known primitives in a new sequence" },
+    { id: "CG-001-B", start: { x: 2, y: -1, d: "E" }, operations: "turn left twice; move forward three times", expected: { x: -1, y: -1, d: "W" }, novelty: "Repeated rotation and movement" },
+    { id: "CG-001-C", start: { x: 2, y: 2, d: "E" }, operations: "move forward once; turn left; move forward once", expected: { x: 3, y: 3, d: "N" }, novelty: "Change of direction between movements" },
+    { id: "CG-001-D", start: { x: 0, y: 0, d: "N" }, operations: "repeat [turn right; move forward] twice", expected: { x: 1, y: -1, d: "S" }, novelty: "Repeated action pattern" },
+    { id: "CG-001-E", start: { x: 2, y: 2, d: "S" }, operations: "move forward three times; turn left; move forward twice", expected: { x: 4, y: -1, d: "E" }, novelty: "Longer sequence with a changed starting orientation" }
+  ];
+
   function validateTaskSuite(suite) {
     const errors = [];
     if (!suite || typeof suite !== "object") return ["Suite must be an object."];
@@ -133,5 +141,5 @@
     };
   }
 
-  return { DIRECTIONS, validateTaskSuite, simulateTask, scoreAnswers };
+  return { DIRECTIONS, TASKS, validateTaskSuite, simulateTask, scoreAnswers };
 });
