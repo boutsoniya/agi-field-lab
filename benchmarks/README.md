@@ -50,7 +50,7 @@ From the repository root, run the scorer tests with Node.js 22 or later:
 node --test benchmarks/compositional-v0.1/scoring.test.js
 ```
 
-The tests cover the reference answers, incomplete submissions, invalid values, duplicate task identifiers and malformed expected directions. The browser runner uses the same pure scoring module as the tests.
+The tests cover the task schema, all reference answers, unsupported instructions, incomplete submissions, invalid values and duplicate task identifiers. An executable reference simulator recomputes each task's answer key from its written operations, including repeated instruction blocks. The browser runner uses the same pure scoring module as the tests.
 
 ## Result reporting
 
