@@ -1,7 +1,7 @@
 "use strict";
 const test=require("node:test");
 const assert=require("node:assert/strict");
-const {parseArgs,parseJsonObject,parseProbability,loadBenchmark}=require("./run.js");
+const {parseArgs,parseJsonObject,parseStateAnswer,parseProbability,loadBenchmark}=require("./run.js");
 const {runExperiment}=require("../core/executor.js");
 
 test("CLI parses options and help",()=>{
@@ -10,6 +10,11 @@ test("CLI parses options and help",()=>{
 test("CLI parses JSON objects and fenced JSON",()=>{
  assert.deepEqual(parseJsonObject('{"x":2,"y":3,"d":"N"}'),{x:2,y:3,d:"N"});
  assert.deepEqual(parseJsonObject('\x60\x60\x60json\n{"probability":0.4}\n\x60\x60\x60'),{probability:0.4});
+});
+test("compositional response parser validates the required answer schema",()=>{
+ assert.deepEqual(parseStateAnswer('{"x":1,"y":2,"d":"N"}'),{x:1,y:2,d:"N"});
+ assert.throws(()=>parseStateAnswer('{"x":"1","y":2,"d":"N"}'),/integer x and y/);
+ assert.throws(()=>parseStateAnswer('{"x":1,"y":2,"d":"UP"}'),/integer x and y/);
 });
 test("JSON parser rejects preamble and trailing prose around an object",()=>{
  assert.throws(()=>parseJsonObject('Here is the answer: {"x":1,"y":2,"d":"N"}'),/JSON/);
